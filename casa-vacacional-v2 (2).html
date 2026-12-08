@@ -1,0 +1,3497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>VacaTrack · Gestión de Propiedades</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0F0D;
+  --bg2: #111810;
+  --bg3: #161E18;
+  --card: #1C2620;
+  --card2: #222E27;
+  --border: rgba(255,255,255,0.07);
+  --green: #4ADE80;
+  --green2: #22C55E;
+  --green3: #16A34A;
+  --greenDim: rgba(74,222,128,0.12);
+  --greenDim2: rgba(74,222,128,0.06);
+  --red: #F87171;
+  --redDim: rgba(248,113,113,0.12);
+  --gold: #FBBF24;
+  --goldDim: rgba(251,191,36,0.12);
+  --blue: #60A5FA;
+  --blueDim: rgba(96,165,250,0.12);
+  --text: #F0F4F0;
+  --text2: #8FA898;
+  --text3: #5A7060;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); }
+
+/* ── SCROLL CONTAINERS ── */
+.scroll { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.scroll::-webkit-scrollbar { width:3px; }
+.scroll::-webkit-scrollbar-track { background:transparent; }
+.scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+
+/* ── LOADER ── */
+#loader { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:9999; flex-direction:column; gap:16px; }
+.loader-logo { font-family:'Playfair Display',serif; font-size:28px; color:var(--green); letter-spacing:-1px; }
+.loader-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:0.2;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+
+/* ── AUTH SCREEN ── */
+#auth-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; }
+.auth-card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:36px 28px; }
+.auth-logo { font-family:'Playfair Display',serif; font-size:26px; color:var(--green); margin-bottom:6px; letter-spacing:-0.5px; }
+.auth-sub { font-size:13px; color:var(--text2); margin-bottom:32px; }
+.auth-label { font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--text3); margin-bottom:8px; display:block; }
+.auth-input { width:100%; padding:14px 16px; background:var(--bg3); border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none; transition:border-color 0.2s; margin-bottom:16px; }
+.auth-input:focus { border-color:var(--green); }
+.auth-btn { width:100%; padding:15px; border:none; border-radius:var(--radius-sm); background:var(--green); color:#0A0F0D; font-family:'Outfit',sans-serif; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.2s; margin-top:8px; }
+.auth-btn:active { transform:scale(0.98); }
+.auth-btn:disabled { opacity:0.5; }
+.auth-err { font-size:13px; color:var(--red); margin-top:12px; text-align:center; min-height:20px; }
+
+/* ── APP SHELL ── */
+#app { display:none; height:100vh; flex-direction:column; }
+#app.visible { display:flex; }
+
+/* ── TOP BAR ── */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:16px 20px 12px; background:var(--bg); border-bottom:1px solid var(--border); flex-shrink:0; }
+.topbar-logo { font-family:'Playfair Display',serif; font-size:20px; color:var(--green); letter-spacing:-0.5px; }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.currency-toggle { display:flex; background:var(--card); border-radius:99px; overflow:hidden; border:1px solid var(--border); }
+.currency-btn { padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; border:none; background:none; color:var(--text2); font-family:'Outfit',sans-serif; transition:all 0.2s; }
+.currency-btn.active { background:var(--green); color:#0A0F0D; }
+.avatar-btn { width:34px; height:34px; border-radius:50%; background:var(--greenDim); border:1px solid var(--green); color:var(--green); font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; }
+
+/* ── NAV TABS ── */
+.nav-tabs { display:flex; padding:0 16px; gap:4px; border-bottom:1px solid var(--border); flex-shrink:0; background:var(--bg); overflow-x:auto; scrollbar-width:none; }
+.nav-tabs::-webkit-scrollbar { display:none; }
+.nav-tab { flex-shrink:0; padding:10px 14px; font-size:12px; font-weight:500; color:var(--text3); cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; white-space:nowrap; }
+.nav-tab.active { color:var(--green); border-bottom-color:var(--green); }
+
+/* ── MAIN CONTENT ── */
+.main { flex:1; overflow:hidden; position:relative; }
+.view { position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:20px; display:none; }
+.view.active { display:block; }
+.view::-webkit-scrollbar { width:3px; }
+.view::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+
+/* ── SECTION HEADER ── */
+.sec-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.sec-title { font-family:'Playfair Display',serif; font-size:22px; font-style:italic; color:var(--text); }
+.btn-add { display:flex; align-items:center; gap:6px; padding:8px 14px; background:var(--greenDim); border:1px solid rgba(74,222,128,0.25); border-radius:99px; color:var(--green); font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.btn-add:active { transform:scale(0.96); }
+.btn-sm { padding:6px 12px; background:var(--card2); border:1px solid var(--border); border-radius:99px; color:var(--text2); font-size:11px; font-weight:500; cursor:pointer; font-family:'Outfit',sans-serif; transition:all 0.2s; }
+.btn-sm:hover { color:var(--text); border-color:var(--text3); }
+
+/* ── CARDS ── */
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:12px; }
+.card-clickable { cursor:pointer; transition:all 0.15s; }
+.card-clickable:active { transform:scale(0.98); background:var(--card2); }
+
+/* ── PROPERTY CARD ── */
+.prop-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:12px; cursor:pointer; transition:all 0.15s; }
+.prop-card:active { transform:scale(0.98); }
+.prop-header { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.prop-icon { width:44px; height:44px; border-radius:12px; background:var(--greenDim); border:1px solid rgba(74,222,128,0.2); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.prop-name { font-weight:600; font-size:16px; color:var(--text); }
+.prop-loc { font-size:12px; color:var(--text2); margin-top:2px; }
+.prop-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.prop-stat { background:var(--bg3); border-radius:8px; padding:10px 8px; text-align:center; }
+.prop-stat .val { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; }
+.prop-stat .lbl { font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+.prop-stat .val.inc { color:var(--green); }
+.prop-stat .val.exp { color:var(--red); }
+.prop-stat .val.net { color:var(--blue); }
+
+/* ── SUMMARY STRIP ── */
+.summary-strip { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px; }
+.sum-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 12px; }
+.sum-card .lbl { font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:3px; }
+.sum-card .val { font-family:'Playfair Display',serif; font-size:18px; }
+.sum-card .val.inc { color:var(--green); }
+.sum-card .val.exp { color:var(--red); }
+.sum-card .val.net { color:var(--blue); }
+
+/* ── CALENDAR ── */
+.cal-wrap { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:16px; }
+.cal-hdr { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; }
+.cal-hdr h3 { font-size:15px; font-weight:600; color:var(--text); }
+.cal-nav-btn { width:28px; height:28px; border-radius:50%; border:1px solid var(--border); background:var(--card2); color:var(--text2); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+.cal-nav-btn:hover { background:var(--card); color:var(--text); }
+.cal-grid { padding:0 8px 8px; }
+.cal-wdays { display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:4px; }
+.cal-wday { text-align:center; font-size:11px; font-weight:500; color:var(--text3); padding:4px 0; }
+.cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.cal-day { height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; font-weight:400; color:var(--text2); position:relative; transition:all 0.15s; }
+.cal-day:hover:not(.empty):not(.occupied):not(.checkin):not(.checkout) { background:var(--card2); }
+.cal-day.empty { cursor:default; }
+.cal-day.today { font-weight:700; color:var(--green); background:var(--greenDim); border-radius:50%; }
+.cal-day.occupied { background:rgba(74,222,128,0.15); color:var(--green); font-weight:500; border-radius:0; }
+.cal-day.checkin { background:var(--green); color:#0A0F0D; font-weight:700; border-radius:8px 0 0 8px; }
+.cal-day.checkout { background:var(--green); color:#0A0F0D; font-weight:700; border-radius:0 8px 8px 0; }
+.cal-day.checkin.checkout { border-radius:8px; }
+.cal-day.occupied.checkin { border-radius:8px 0 0 8px; }
+.cal-day.occupied.checkout { border-radius:0 8px 8px 0; }
+.occ-bar { display:flex; align-items:center; justify-content:space-evenly; padding:10px; border-top:1px solid var(--border); }
+.occ-item { text-align:center; }
+.occ-item .ov { font-family:'Playfair Display',serif; font-size:18px; color:var(--green); }
+.occ-item .ol { font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+.occ-div { width:1px; height:28px; background:var(--border); }
+
+/* ── LIST ITEMS ── */
+.list-item { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:8px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all 0.15s; }
+.list-item:active { transform:scale(0.98); background:var(--card2); }
+.li-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+.li-icon.inc { background:var(--greenDim); }
+.li-icon.exp { background:var(--redDim); }
+.li-info { flex:1; }
+.li-name { font-weight:500; font-size:14px; color:var(--text); }
+.li-meta { font-size:11px; color:var(--text3); margin-top:2px; }
+.li-amt { font-family:'Playfair Display',serif; font-size:16px; white-space:nowrap; }
+.li-amt.inc { color:var(--green); }
+.li-amt.exp { color:var(--red); }
+.freq-tag { display:inline-block; font-size:9px; font-weight:700; padding:2px 6px; border-radius:99px; text-transform:uppercase; letter-spacing:0.5px; margin-left:6px; }
+.freq-tag.mensual { background:var(--greenDim); color:var(--green); }
+.freq-tag.semanal { background:var(--blueDim); color:var(--blue); }
+.freq-tag.diario { background:var(--goldDim); color:var(--gold); }
+.freq-tag.unico { background:rgba(168,85,247,0.12); color:#A855F7; }
+
+/* ── REPORT ── */
+.report-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+.report-row:last-child { border-bottom:none; }
+.report-row .rlab { font-size:13px; color:var(--text2); }
+.report-row .rval { font-family:'Playfair Display',serif; font-size:16px; }
+.report-row .rval.green { color:var(--green); }
+.report-row .rval.red { color:var(--red); }
+.report-row .rval.blue { color:var(--blue); }
+.bar-row { margin-top:16px; }
+.bar-lbl { display:flex; justify-content:space-between; font-size:10px; color:var(--text3); margin-bottom:3px; }
+.bar-track { height:6px; background:var(--bg3); border-radius:99px; overflow:hidden; margin-bottom:10px; }
+.bar-fill { height:100%; border-radius:99px; transition:width 0.5s ease; }
+.bar-fill.inc { background:var(--green); }
+.bar-fill.exp { background:var(--red); }
+
+/* ── USERS ── */
+.user-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:8px; display:flex; align-items:center; gap:12px; }
+.user-avatar { width:38px; height:38px; border-radius:50%; background:var(--greenDim); border:1px solid rgba(74,222,128,0.2); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; color:var(--green); flex-shrink:0; }
+.user-info { flex:1; }
+.user-name { font-weight:500; font-size:14px; }
+.user-email { font-size:11px; color:var(--text3); margin-top:2px; }
+.user-role { font-size:9px; font-weight:700; padding:2px 8px; border-radius:99px; text-transform:uppercase; }
+.user-role.admin { background:var(--goldDim); color:var(--gold); }
+.user-role.viewer { background:var(--greenDim); color:var(--green); }
+
+/* ── MODAL ── */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); z-index:500; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal { width:100%; max-width:480px; margin:0 auto; background:var(--card); border-radius:24px 24px 0 0; padding:8px 20px 40px; transform:translateY(40px); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); max-height:92vh; overflow-y:auto; }
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal-handle { width:36px; height:4px; background:var(--border); border-radius:99px; margin:12px auto 20px; }
+.modal-title { font-family:'Playfair Display',serif; font-size:20px; margin-bottom:20px; font-style:italic; }
+.form-grp { margin-bottom:14px; }
+.form-lbl { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--text3); margin-bottom:6px; display:block; }
+.form-inp { width:100%; padding:12px 14px; background:var(--bg3); border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:'Outfit',sans-serif; font-size:14px; color:var(--text); outline:none; transition:border-color 0.2s; appearance:none; }
+.form-inp:focus { border-color:var(--green); }
+.form-row { display:flex; gap:10px; }
+.form-row .form-grp { flex:1; }
+.btn-save { width:100%; padding:14px; border:none; border-radius:var(--radius-sm); background:var(--green); color:#0A0F0D; font-family:'Outfit',sans-serif; font-size:15px; font-weight:700; cursor:pointer; transition:all 0.2s; margin-top:12px; }
+.btn-save:active { transform:scale(0.98); }
+.btn-save:disabled { opacity:0.5; }
+.btn-danger { width:100%; padding:12px; border:1px solid rgba(248,113,113,0.3); border-radius:var(--radius-sm); background:transparent; color:var(--red); font-family:'Outfit',sans-serif; font-size:13px; font-weight:500; cursor:pointer; margin-top:10px; transition:all 0.2s; }
+.btn-danger:active { background:var(--redDim); }
+
+/* ── DETAIL HEADER ── */
+.detail-hdr { background:var(--greenDim2); border:1px solid rgba(74,222,128,0.15); margin:-1px -20px 20px; padding:22px 20px; border-radius:16px 16px 0 0; }
+.detail-hdr.exp-hdr { background:var(--redDim); border-color:rgba(248,113,113,0.15); }
+.detail-hdr h2 { font-family:'Playfair Display',serif; font-size:22px; margin-bottom:4px; }
+.detail-hdr .damt { font-family:'Playfair Display',serif; font-size:30px; }
+.detail-hdr .damt.inc { color:var(--green); }
+.detail-hdr .damt.exp { color:var(--red); }
+.detail-drow { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+.detail-drow:last-of-type { border-bottom:none; }
+.detail-drow .dk { font-size:11px; color:var(--text3); font-weight:500; text-transform:uppercase; letter-spacing:0.8px; }
+.detail-drow .dv { font-size:13px; font-weight:500; color:var(--text); }
+
+/* ── DROPDOWN MENU ── */
+.dropdown { position:absolute; top:50px; right:16px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px; z-index:200; min-width:160px; box-shadow:var(--shadow); display:none; }
+.dropdown.open { display:block; }
+.drop-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:13px; color:var(--text2); transition:all 0.15s; }
+.drop-item:hover { background:var(--card2); color:var(--text); }
+.drop-item.danger { color:var(--red); }
+
+/* ── PROP SELECTOR ── */
+.prop-selector { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; margin-bottom:16px; }
+.prop-selector::-webkit-scrollbar { display:none; }
+.prop-pill { flex-shrink:0; padding:7px 14px; border-radius:99px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--text2); transition:all 0.2s; }
+.prop-pill.active { background:var(--greenDim); border-color:rgba(74,222,128,0.3); color:var(--green); }
+
+/* ── FILTERS ── */
+.filter-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-bottom:16px; }
+.filter-row::-webkit-scrollbar { display:none; }
+.filter-pill { flex-shrink:0; padding:6px 12px; border-radius:99px; font-size:11px; font-weight:500; cursor:pointer; border:1px solid var(--border); background:var(--bg3); color:var(--text3); transition:all 0.2s; }
+.filter-pill.active { background:var(--greenDim); border-color:rgba(74,222,128,0.3); color:var(--green); }
+
+/* ── EMPTY STATE ── */
+.empty { text-align:center; padding:48px 20px; }
+.empty-icon { font-size:40px; margin-bottom:12px; opacity:0.5; }
+.empty-text { font-size:14px; color:var(--text3); line-height:1.6; }
+
+/* ── TOAST ── */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--card2); border:1px solid var(--border); color:var(--text); padding:11px 20px; border-radius:99px; font-size:13px; font-weight:500; z-index:1000; transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); white-space:nowrap; box-shadow:var(--shadow); }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ── MONTH NAV ── */
+.month-nav { display:flex; align-items:center; justify-content:space-between; padding:0 2px; margin-bottom:16px; }
+.month-nav span { font-family:'Playfair Display',serif; font-size:17px; font-style:italic; }
+.month-nav-btn { width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--card); color:var(--text2); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+
+/* ── OVERVIEW ── */
+.global-stat { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:12px; }
+.global-stat-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.global-stat-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1.5px; color:var(--text3); }
+.global-big { font-family:'Playfair Display',serif; font-size:32px; }
+.global-big.inc { color:var(--green); }
+.global-big.exp { color:var(--red); }
+.global-big.net { color:var(--blue); }
+
+/* ── LOADING SPINNER ── */
+.spinner { width:20px; height:20px; border:2px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-wrap { padding:40px; text-align:center; }
+
+/* RESPONSIVE */
+@media(min-width:600px) {
+  .summary-strip { grid-template-columns:repeat(3,1fr); }
+  .prop-stats { grid-template-columns:repeat(3,1fr); }
+}
+
+
+/* ── ADVANCES ── */
+.advance-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+.advance-row .form-inp { margin:0; padding:10px 12px; font-size:13px; }
+.advance-del { width:32px; height:32px; border-radius:8px; border:1px solid rgba(248,113,113,0.3); background:transparent; color:var(--red); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+
+
+/* ── RESERVATION COLORS ── */
+.cal-day.occ-0 { background:rgba(74,222,128,0.2); border:1px solid rgba(74,222,128,0.4); color:#4ADE80; }
+.cal-day.occ-1 { background:rgba(96,165,250,0.2); border:1px solid rgba(96,165,250,0.4); color:#60A5FA; }
+.cal-day.occ-2 { background:rgba(251,191,36,0.2); border:1px solid rgba(251,191,36,0.4); color:#FBBF24; }
+.cal-day.occ-3 { background:rgba(244,114,182,0.2); border:1px solid rgba(244,114,182,0.4); color:#F472B6; }
+.cal-day.occ-4 { background:rgba(167,139,250,0.2); border:1px solid rgba(167,139,250,0.4); color:#A78BFA; }
+.cal-day.occ-5 { background:rgba(251,146,60,0.2); border:1px solid rgba(251,146,60,0.4); color:#FB923C; }
+.cal-day.occ-6 { background:rgba(34,211,238,0.2); border:1px solid rgba(34,211,238,0.4); color:#22D3EE; }
+.cal-day.occ-7 { background:rgba(163,230,53,0.2); border:1px solid rgba(163,230,53,0.4); color:#A3E635; }
+
+.cal-day.ci-0 { background:rgba(74,222,128,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+.cal-day.ci-1 { background:rgba(96,165,250,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+.cal-day.ci-2 { background:rgba(251,191,36,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+.cal-day.ci-3 { background:rgba(244,114,182,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+.cal-day.ci-4 { background:rgba(167,139,250,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+.cal-day.ci-5 { background:rgba(251,146,60,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+.cal-day.ci-6 { background:rgba(34,211,238,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+.cal-day.ci-7 { background:rgba(163,230,53,0.85); color:#0A0F0D; border-radius:8px 0 0 8px; }
+
+.cal-day.co-0 { background:rgba(74,222,128,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+.cal-day.co-1 { background:rgba(96,165,250,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+.cal-day.co-2 { background:rgba(251,191,36,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+.cal-day.co-3 { background:rgba(244,114,182,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+.cal-day.co-4 { background:rgba(167,139,250,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+.cal-day.co-5 { background:rgba(251,146,60,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+.cal-day.co-6 { background:rgba(34,211,238,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+.cal-day.co-7 { background:rgba(163,230,53,0.85); color:#0A0F0D; border-radius:0 8px 8px 0; }
+
+.cal-day .res-initials { font-size:8px; font-weight:700; line-height:1; margin-top:1px; opacity:0.85; }
+.cal-legend { display:flex; flex-wrap:wrap; gap:6px; padding:10px 12px; border-top:1px solid var(--border); }
+.cal-legend-item { display:flex; align-items:center; gap:5px; font-size:10px; color:var(--text2); }
+.cal-legend-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+
+/* ── AIRBNB SYNC ── */
+.sync-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:8px; }
+.sync-status { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 8px; border-radius:99px; }
+.sync-status.ok { background:var(--greenDim); color:var(--green); }
+.sync-status.err { background:var(--redDim); color:var(--red); }
+.sync-status.loading { background:var(--goldDim); color:var(--gold); }
+
+/* ── PROVIDERS ── */
+.svc-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:12px; cursor:pointer; transition:all 0.15s; }
+.svc-card:active { transform:scale(0.98); background:var(--card2); }
+.svc-header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.svc-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; background:var(--goldDim); border:1px solid rgba(251,191,36,0.2); }
+.svc-name { font-weight:600; font-size:15px; }
+.svc-meta { font-size:11px; color:var(--text3); margin-top:2px; }
+.svc-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+.svc-stat { background:var(--bg3); border-radius:8px; padding:10px 8px; text-align:center; }
+.svc-stat .sv { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--gold); }
+.svc-stat .sl { font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+.svc-stat .sv.paid { color:var(--green); }
+.svc-stat .sv.pending { color:var(--red); }
+.status-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+.status-badge.paid { background:var(--greenDim); color:var(--green); }
+.status-badge.pending { background:var(--redDim); color:var(--red); }
+.visit-item { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:8px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all 0.15s; }
+.visit-item:active { transform:scale(0.98); }
+.visit-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.visit-dot.paid { background:var(--green); }
+.visit-dot.pending { background:var(--red); }
+.pay-method { display:inline-block; font-size:9px; font-weight:700; padding:2px 7px; border-radius:99px; background:var(--blueDim); color:var(--blue); text-transform:uppercase; letter-spacing:0.5px; margin-left:6px; }
+
+/* ── GANANCIAS ── */
+.gan-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+@media(max-width:480px){ .gan-grid { grid-template-columns:1fr; } }
+.gan-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+.gan-card-label { font-size:10px; font-weight:600; letter-spacing:1.2px; color:var(--text3); text-transform:uppercase; margin-bottom:6px; }
+.gan-card-value { font-size:22px; font-weight:700; font-family:'Playfair Display',serif; }
+.gan-card-value.positive { color:var(--green); }
+.gan-card-value.negative { color:var(--red); }
+.gan-card-value.neutral { color:var(--text1); }
+.gan-card-sub { font-size:11px; color:var(--text3); margin-top:4px; }
+.gan-card.loss { border-color:rgba(239,68,68,0.3); background:rgba(239,68,68,0.06); }
+.gan-card.profit { border-color:rgba(74,222,128,0.3); background:rgba(74,222,128,0.06); }
+.gan-breakdown { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+.gan-breakdown-title { font-size:12px; font-weight:600; color:var(--text2); margin-bottom:12px; }
+.gan-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.gan-row:last-child { border-bottom:none; font-weight:600; }
+.gan-row-label { color:var(--text2); }
+.gan-row-value { font-weight:500; }
+@media print {
+  .nav-tabs, .sec-hdr .btn-add, .month-nav, #avatar-btn, .header-bar { display:none !important; }
+  .view { display:block !important; }
+  #view-ganancias { padding:0 !important; }
+  .gan-card-value { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+
+/* ── PRÉSTAMOS ── */
+.loan-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:0; margin-bottom:16px; overflow:hidden; }
+.loan-header { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; cursor:pointer; }
+.loan-header-left { display:flex; align-items:center; gap:12px; }
+.loan-icon { width:40px; height:40px; border-radius:10px; background:var(--blueDim); display:flex; align-items:center; justify-content:center; font-size:20px; }
+.loan-name { font-size:15px; font-weight:600; color:var(--text1); }
+.loan-meta { font-size:11px; color:var(--text3); margin-top:2px; }
+.loan-cuota { font-size:16px; font-weight:700; font-family:'Playfair Display',serif; color:var(--red); }
+.loan-history { border-top:1px solid var(--border); }
+.loan-month-row { display:flex; align-items:center; justify-content:space-between; padding:10px 18px; border-bottom:1px solid var(--border); }
+.loan-month-row:last-child { border-bottom:none; }
+.loan-month-label { font-size:13px; color:var(--text2); }
+.loan-month-status { display:flex; align-items:center; gap:8px; }
+.loan-badge { font-size:10px; font-weight:700; padding:3px 10px; border-radius:99px; letter-spacing:0.5px; }
+.loan-badge.paid { background:var(--greenDim); color:var(--green); }
+.loan-badge.pending { background:rgba(239,68,68,0.12); color:var(--red); }
+.loan-toggle-btn { font-size:11px; padding:4px 10px; border-radius:99px; border:1px solid var(--border); background:var(--bg3); color:var(--text2); cursor:pointer; }
+
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">VacaTrack</div>
+  <div class="loader-dot"></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">VacaTrack</div>
+    <div class="auth-sub">Gestión de propiedades vacacionales</div>
+    <label class="auth-label">Correo electrónico</label>
+    <input class="auth-input" id="auth-email" type="email" placeholder="correo@ejemplo.com" autocomplete="email">
+    <label class="auth-label">Contraseña</label>
+    <input class="auth-input" id="auth-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button class="auth-btn" id="auth-login-btn" onclick="doLogin()">Iniciar sesión</button>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div style="display:flex;flex-direction:column">
+      <div class="topbar-logo">VacaTrack</div>
+      <div id="rate-display" style="font-size:9px;color:var(--text3);margin-top:1px"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="currency-toggle">
+        <button class="currency-btn active" id="cur-usd" onclick="setCurrency('USD')">$ USD</button>
+        <button class="currency-btn" id="cur-crc" onclick="setCurrency('CRC')">₡ CRC</button>
+      </div>
+      <div class="avatar-btn" id="avatar-btn" onclick="toggleDropdown()">
+        <span id="avatar-initials">?</span>
+      </div>
+      <div class="dropdown" id="dropdown">
+        <div class="drop-item" onclick="showView('settings');closeDropdown()">⚙️ Configuración</div>
+        <div class="drop-item danger" onclick="doLogout()">↩ Cerrar sesión</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-tabs" id="nav-tabs">
+    <div class="nav-tab active" data-view="overview" onclick="showView('overview')">📊 General</div>
+    <div class="nav-tab" data-view="properties" onclick="showView('properties')">🏠 Propiedades</div>
+    <div class="nav-tab" data-view="reservations" onclick="showView('reservations')">📅 Reservas</div>
+    <div class="nav-tab" data-view="expenses" onclick="showView('expenses')">💸 Gastos</div>
+    <div class="nav-tab" data-view="report" onclick="showView('report')">📈 Reporte</div>
+    <div class="nav-tab" data-view="providers" onclick="showView('providers')">🔧 Servicios</div>
+    <div class="nav-tab" data-view="ganancias" onclick="showView('ganancias')">💰 Ganancias</div>
+    <div class="nav-tab" data-view="loans" onclick="showView('loans')">🏦 Préstamos</div>
+    <div class="nav-tab" id="tab-admin" data-view="admin" onclick="showView('admin')" style="display:none">👤 Admin</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- OVERVIEW -->
+    <div class="view active" id="view-overview">
+      <div class="sec-hdr">
+        <div class="sec-title">Vista general</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="currency-toggle">
+            <button class="currency-btn" id="view-monthly" onclick="setOverviewMode('monthly')" style="padding:5px 10px;font-size:11px">Mes</button>
+            <button class="currency-btn active" id="view-ytd" onclick="setOverviewMode('ytd')" style="padding:5px 10px;font-size:11px">YTD</button>
+          </div>
+          <div id="overview-month-nav" style="display:none;align-items:center;gap:6px">
+            <button class="month-nav-btn" onclick="changeGlobalMonth(-1)">‹</button>
+            <span id="global-month-lbl" style="font-size:13px;font-family:'Playfair Display',serif;font-style:italic"></span>
+            <button class="month-nav-btn" onclick="changeGlobalMonth(1)">›</button>
+          </div>
+          <div id="overview-year-nav" style="display:flex;align-items:center;gap:6px">
+            <button class="month-nav-btn" onclick="changeGlobalYear(-1)">‹</button>
+            <span id="global-year-lbl" style="font-size:13px;font-family:'Playfair Display',serif;font-style:italic"></span>
+            <button class="month-nav-btn" onclick="changeGlobalYear(1)">›</button>
+          </div>
+        </div>
+      </div>
+      <div id="overview-content"><div class="loading-wrap"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- PROPERTIES -->
+    <div class="view" id="view-properties">
+      <div class="sec-hdr">
+        <div class="sec-title">Propiedades</div>
+        <div id="btn-add-prop" class="btn-add" onclick="openAddProp()" style="display:none">＋ Agregar</div>
+      </div>
+      <div id="props-list"><div class="loading-wrap"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- RESERVATIONS -->
+    <div class="view" id="view-reservations">
+      <div class="sec-hdr" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+          <div class="sec-title">Reservas</div>
+          <div style="display:flex;gap:8px">
+            <div class="btn-add" style="background:rgba(255,90,30,0.12);border-color:rgba(255,90,30,0.25);color:#FF5A1E" onclick="openAirbnbSync()">Airbnb</div>
+            <div class="btn-add" onclick="openAddReservation()">＋ Agregar</div>
+          </div>
+        </div>
+        <div class="prop-selector" id="res-prop-selector"></div>
+      </div>
+      <div class="month-nav">
+        <button class="month-nav-btn" onclick="changeResMonth(-1)">‹</button>
+        <span id="res-month-lbl"></span>
+        <button class="month-nav-btn" onclick="changeResMonth(1)">›</button>
+      </div>
+      <div id="cal-container"></div>
+      <div id="res-list"></div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div class="view" id="view-expenses">
+      <div class="sec-hdr" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+          <div class="sec-title">Gastos</div>
+          <div class="btn-add" onclick="openAddExpense()">＋ Agregar</div>
+        </div>
+        <div class="prop-selector" id="exp-prop-selector"></div>
+      </div>
+      <div class="filter-row" id="exp-filter-row">
+        <div class="filter-pill active" data-f="all" onclick="setExpFilter('all',this)">Todos</div>
+        <div class="filter-pill" data-f="mensual" onclick="setExpFilter('mensual',this)">Mensual</div>
+        <div class="filter-pill" data-f="semanal" onclick="setExpFilter('semanal',this)">Semanal</div>
+        <div class="filter-pill" data-f="diario" onclick="setExpFilter('diario',this)">Diario</div>
+        <div class="filter-pill" data-f="unico" onclick="setExpFilter('unico',this)">Único</div>
+      </div>
+      <div id="exp-list"></div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="view" id="view-report">
+      <div class="sec-hdr" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+          <div class="sec-title">Reporte</div>
+          <div class="month-nav" style="margin:0;gap:8px">
+            <button class="month-nav-btn" onclick="changeRptMonth(-1)">‹</button>
+            <span id="rpt-month-lbl" style="font-size:13px"></span>
+            <button class="month-nav-btn" onclick="changeRptMonth(1)">›</button>
+          </div>
+        </div>
+        <div class="prop-selector" id="rpt-prop-selector"></div>
+      </div>
+      <div id="rpt-content"></div>
+    </div>
+
+    <!-- GANANCIAS -->
+    <div class="view" id="view-ganancias">
+      <div class="sec-hdr" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+          <div class="sec-title">Ganancias</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-add" style="font-size:11px;padding:6px 12px" onclick="openPrintModal()">🖨️ Imprimir</button>
+            <button class="btn-add" style="font-size:11px;padding:6px 12px;background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.3);color:#6366f1" onclick="printGananciasYTD()">📊 Reporte anual</button>
+          </div>
+        </div>
+        <div class="prop-selector" id="gan-prop-selector"></div>
+      </div>
+      <div class="month-nav">
+        <button class="month-nav-btn" onclick="changeGanMonth(-1)">‹</button>
+        <span id="gan-month-lbl"></span>
+        <button class="month-nav-btn" onclick="changeGanMonth(1)">›</button>
+      </div>
+      <div id="gan-content"></div>
+    </div>
+
+    <!-- PRÉSTAMOS -->
+    <div class="view" id="view-loans">
+      <div class="sec-hdr">
+        <div class="sec-title">Préstamos</div>
+        <div class="btn-add" onclick="openAddLoan()">＋ Agregar</div>
+      </div>
+      <div id="loans-list"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="view" id="view-admin">
+      <div class="sec-hdr">
+        <div class="sec-title">Administración</div>
+        <div class="btn-add" onclick="openAddUser()">＋ Usuario</div>
+      </div>
+      <div id="users-list"><div class="loading-wrap"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="sec-hdr"><div class="sec-title">Configuración</div></div>
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px">Mi cuenta</div>
+        <div style="font-size:14px;color:var(--text2)" id="settings-email"></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px" id="settings-role"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px">Moneda preferida</div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-sm" onclick="setCurrency('USD')" style="flex:1">$ Dólares (USD)</button>
+          <button class="btn-sm" onclick="setCurrency('CRC')" style="flex:1">₡ Colones (CRC)</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- PROVIDERS -->
+    <div class="view" id="view-providers">
+      <div class="sec-hdr" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+          <div class="sec-title">Servicios</div>
+          <div class="btn-add" onclick="openAddProvider()">＋ Proveedor</div>
+        </div>
+        <div class="prop-selector" id="svc-prop-selector"></div>
+      </div>
+      <div class="month-nav">
+        <button class="month-nav-btn" onclick="changeSvcMonth(-1)">‹</button>
+        <span id="svc-month-lbl"></span>
+        <button class="month-nav-btn" onclick="changeSvcMonth(1)">›</button>
+      </div>
+      <div id="providers-list"></div>
+    </div>
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+
+<!-- Add/Edit Property -->
+<div class="modal-overlay" id="modal-prop">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-prop-title">Nueva propiedad</div>
+    <div class="form-grp"><label class="form-lbl">Nombre</label><input class="form-inp" id="prop-name-inp" placeholder="Ej. Casa del Mar"></div>
+    <div class="form-grp"><label class="form-lbl">Ubicación</label><input class="form-inp" id="prop-loc-inp" placeholder="Ej. Guanacaste, Costa Rica"></div>
+    <div class="form-grp"><label class="form-lbl">Emoji / Ícono</label><input class="form-inp" id="prop-icon-inp" placeholder="🏖️" maxlength="2"></div>
+    <button class="btn-save" id="prop-save-btn" onclick="saveProp()">Guardar propiedad</button>
+    <button class="btn-danger" id="prop-del-btn" style="display:none" onclick="deleteProp()">Eliminar propiedad</button>
+  </div>
+</div>
+
+<!-- Add/Edit Reservation -->
+<div class="modal-overlay" id="modal-res">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-res-title">Nueva reserva</div>
+    <div class="form-grp"><label class="form-lbl">Propiedad</label>
+      <select class="form-inp" id="res-prop-sel"></select>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Nombre del huésped</label><input class="form-inp" id="res-guest" placeholder="Ej. Juan García"></div>
+    <div class="form-row">
+      <div class="form-grp"><label class="form-lbl">Check-in</label><input class="form-inp" id="res-checkin" type="date"></div>
+      <div class="form-grp"><label class="form-lbl">Check-out</label><input class="form-inp" id="res-checkout" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-grp"><label class="form-lbl">Monto</label><input class="form-inp" id="res-amount" type="number" placeholder="0.00"></div>
+      <div class="form-grp"><label class="form-lbl">Plataforma</label>
+        <select class="form-inp" id="res-platform">
+          <option>Airbnb</option><option>Booking</option><option>Vrbo</option><option>Directo</option><option>Otra</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-grp"><label class="form-lbl">Huéspedes</label><input class="form-inp" id="res-guests" type="number" placeholder="2" min="1"></div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Notas</label><input class="form-inp" id="res-notes" placeholder="Información adicional..."></div>
+    <div style="margin-top:4px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label class="form-lbl" style="margin:0">Adelantos recibidos</label>
+        <div class="btn-add" style="padding:5px 10px;font-size:11px" onclick="addAdvanceRow()">＋ Agregar</div>
+      </div>
+      <div id="advances-container"></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+        <span>Total adelantos:</span><span id="advances-total" style="color:var(--green);font-weight:600">$0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:4px">
+        <span>Saldo pendiente:</span><span id="advances-balance" style="color:var(--red);font-weight:600">$0</span>
+      </div>
+    </div>
+    <button class="btn-save" id="res-save-btn" onclick="saveReservation()">Guardar reserva</button>
+    <button class="btn-danger" id="res-del-btn" style="display:none" onclick="deleteReservation()">Eliminar reserva</button>
+  </div>
+</div>
+
+<!-- Add/Edit Expense -->
+<div class="modal-overlay" id="modal-exp">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-exp-title">Nuevo gasto</div>
+    <div class="form-grp"><label class="form-lbl">Propiedad</label>
+      <select class="form-inp" id="exp-prop-sel"></select>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Categoría</label>
+      <select class="form-inp" id="exp-cat">
+        <option value="Electricidad">⚡ Electricidad</option>
+        <option value="Agua">💧 Agua</option>
+        <option value="Internet">📶 Internet</option>
+        <option value="Limpieza">🧹 Limpieza</option>
+        <option value="Piscina">🏊 Piscina</option>
+        <option value="Mantenimiento">🔧 Mantenimiento</option>
+        <option value="Gas">🔥 Gas</option>
+        <option value="Jardinería">🌿 Jardinería</option>
+        <option value="Impuestos">📋 Impuestos</option>
+        <option value="Seguro">🛡️ Seguro</option>
+        <option value="Otro">📦 Otro</option>
+      </select>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Descripción</label><input class="form-inp" id="exp-desc" placeholder="Ej. Factura de luz"></div>
+    <div class="form-row">
+      <div class="form-grp"><label class="form-lbl">Monto</label><input class="form-inp" id="exp-amount" type="number" placeholder="0.00"></div>
+      <div class="form-grp"><label class="form-lbl">Frecuencia</label>
+        <select class="form-inp" id="exp-freq">
+          <option value="unico">Único</option>
+          <option value="diario">Diario</option>
+          <option value="semanal">Semanal</option>
+          <option value="mensual">Mensual</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Fecha</label><input class="form-inp" id="exp-date" type="date"></div>
+    <button class="btn-save" id="exp-save-btn" onclick="saveExpense()">Guardar gasto</button>
+    <button class="btn-danger" id="exp-del-btn" style="display:none" onclick="deleteExpense()">Eliminar gasto</button>
+  </div>
+</div>
+
+<!-- Add/Edit User -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-user-title">Nuevo usuario</div>
+    <div class="form-grp"><label class="form-lbl">Nombre</label><input class="form-inp" id="user-name" placeholder="Nombre completo"></div>
+    <div class="form-grp" id="user-email-grp"><label class="form-lbl">Correo</label><input class="form-inp" id="user-email" type="email" placeholder="correo@ejemplo.com"></div>
+    <div class="form-grp">
+      <label class="form-lbl" id="user-pass-label">Contraseña temporal</label>
+      <input class="form-inp" id="user-pass" type="password" placeholder="mínimo 6 caracteres">
+      <div style="font-size:10px;color:var(--text3);margin-top:4px" id="user-pass-hint">Déjala vacía para no cambiarla</div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Rol</label>
+      <select class="form-inp" id="user-role">
+        <option value="viewer">Viewer (solo lectura)</option>
+        <option value="admin">Admin (acceso total)</option>
+      </select>
+    </div>
+    <button class="btn-save" id="user-save-btn" onclick="saveUser()">Crear usuario</button>
+    <button class="btn-danger" id="user-del-btn" style="display:none" onclick="deleteUser()">Eliminar usuario</button>
+  </div>
+</div>
+
+<!-- Detail Reservation -->
+<div class="modal-overlay" id="modal-res-detail">
+  <div class="modal" id="modal-res-detail-content"></div>
+</div>
+
+<!-- Detail Expense -->
+<div class="modal-overlay" id="modal-exp-detail">
+  <div class="modal" id="modal-exp-detail-content"></div>
+</div>
+
+
+<!-- Add/Edit Provider -->
+<div class="modal-overlay" id="modal-provider">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-provider-title">Nuevo proveedor</div>
+    <div class="form-grp"><label class="form-lbl">Propiedad</label>
+      <select class="form-inp" id="svc-prop-sel"></select>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Nombre del proveedor</label><input class="form-inp" id="svc-name" placeholder="Ej. María Limpieza"></div>
+    <div class="form-grp"><label class="form-lbl">Categoría</label>
+      <select class="form-inp" id="svc-cat">
+        <option value="Limpieza">🧹 Limpieza</option>
+        <option value="Piscina">🏊 Mantenimiento piscina</option>
+        <option value="Jardín">🌿 Jardín / Áreas</option>
+        <option value="Mantenimiento">🔧 Mantenimiento general</option>
+        <option value="Seguridad">🛡️ Seguridad</option>
+        <option value="Otro">📦 Otro</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-grp"><label class="form-lbl">Precio por visita</label><input class="form-inp" id="svc-price" type="number" placeholder="0.00"></div>
+      <div class="form-grp"><label class="form-lbl">Frecuencia</label>
+        <select class="form-inp" id="svc-freq">
+          <option value="semanal">Semanal</option>
+          <option value="quincenal">Quincenal</option>
+          <option value="mensual">Mensual</option>
+          <option value="variable">Variable</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Teléfono / Contacto</label><input class="form-inp" id="svc-phone" placeholder="Ej. 8888-8888"></div>
+    <div class="form-grp"><label class="form-lbl">Notas</label><input class="form-inp" id="svc-notes" placeholder="Notas adicionales..."></div>
+    <button class="btn-save" id="provider-save-btn" onclick="saveProvider()">Guardar proveedor</button>
+    <button class="btn-danger" id="provider-del-btn" style="display:none" onclick="deleteProvider()">Eliminar proveedor</button>
+  </div>
+</div>
+
+<!-- Add Visit -->
+<div class="modal-overlay" id="modal-visit">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-visit-title">Registrar visita</div>
+    <div class="form-grp"><label class="form-lbl">Fecha de visita</label><input class="form-inp" id="visit-date" type="date"></div>
+    <div class="form-grp"><label class="form-lbl">Trabajador / Quién vino</label><input class="form-inp" id="visit-worker" placeholder="Ej. María, Juan..."></div>
+    <div class="form-grp"><label class="form-lbl">Trabajo realizado</label><input class="form-inp" id="visit-work" placeholder="Ej. Limpieza general, cambio de filtro..."></div>
+    <div class="form-grp"><label class="form-lbl">Monto cobrado</label><input class="form-inp" id="visit-amount" type="number" placeholder="0.00"></div>
+    <div class="form-grp"><label class="form-lbl">Notas</label><input class="form-inp" id="visit-notes" placeholder="Observaciones adicionales..."></div>
+    <button class="btn-save" id="visit-save-btn" onclick="saveVisit()">Guardar visita</button>
+    <button class="btn-danger" id="visit-del-btn" style="display:none" onclick="deleteVisit()">Eliminar visita</button>
+  </div>
+</div>
+
+<!-- Register Payment -->
+<div class="modal-overlay" id="modal-payment">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Registrar pago</div>
+    <div class="form-grp">
+      <label class="form-lbl">Mes que se paga</label>
+      <div class="form-row">
+        <select class="form-inp" id="pay-month-sel">
+          <option value="0">Enero</option><option value="1">Febrero</option>
+          <option value="2">Marzo</option><option value="3">Abril</option>
+          <option value="4">Mayo</option><option value="5">Junio</option>
+          <option value="6">Julio</option><option value="7">Agosto</option>
+          <option value="8">Septiembre</option><option value="9">Octubre</option>
+          <option value="10">Noviembre</option><option value="11">Diciembre</option>
+        </select>
+        <select class="form-inp" id="pay-year-sel" style="max-width:100px">
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">⚠️ Selecciona el mes al que corresponde este pago</div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Método de pago</label>
+      <select class="form-inp" id="pay-method">
+        <option value="SINPE">📱 SINPE Móvil</option>
+        <option value="Transferencia">🏦 Transferencia bancaria</option>
+        <option value="Efectivo">💵 Efectivo</option>
+        <option value="Otro">📦 Otro</option>
+      </select>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Monto pagado</label><input class="form-inp" id="pay-amount" type="number" placeholder="0.00"></div>
+    <div class="form-grp"><label class="form-lbl">N° Transacción / Comprobante</label><input class="form-inp" id="pay-ref" placeholder="Ej. 123456789"></div>
+    <div class="form-grp"><label class="form-lbl">Fecha de pago</label><input class="form-inp" id="pay-date" type="date"></div>
+    <div class="form-grp"><label class="form-lbl">Notas</label><input class="form-inp" id="pay-notes" placeholder="Notas del pago..."></div>
+    <button class="btn-save" id="payment-save-btn" onclick="savePayment()">Confirmar pago</button>
+  </div>
+</div>
+
+<!-- Provider Detail -->
+<div class="modal-overlay" id="modal-provider-detail">
+  <div class="modal" id="modal-provider-detail-content"></div>
+</div>
+
+<!-- Visit Detail -->
+<div class="modal-overlay" id="modal-visit-detail">
+  <div class="modal" id="modal-visit-detail-content"></div>
+</div>
+
+<!-- Loan Modal -->
+<!-- Print Month Selector Modal -->
+<div class="modal-overlay" id="modal-print">
+  <div class="modal" style="max-height:85vh;display:flex;flex-direction:column">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🖨️ Generar reporte PDF</div>
+    <div class="form-grp" style="margin-bottom:8px">
+      <label class="form-lbl">Selecciona los meses a incluir</label>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <div class="btn-add" style="font-size:11px;padding:4px 10px;background:transparent;border-color:var(--border);color:var(--text2)" onclick="selectAllPrintMonths(true)">Todos</div>
+      <div class="btn-add" style="font-size:11px;padding:4px 10px;background:transparent;border-color:var(--border);color:var(--text2)" onclick="selectAllPrintMonths(false)">Ninguno</div>
+    </div>
+    <div id="print-month-list" style="overflow-y:auto;flex:1;margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <div class="btn-add" style="background:transparent;color:var(--text2)" onclick="closeModal('modal-print')">Cancelar</div>
+      <div class="btn-add" style="flex:1;text-align:center" onclick="generatePrintReport()">Generar PDF</div>
+    </div>
+  </div>
+</div>
+
+<!-- Report Fullscreen Viewer -->
+<div id="report-viewer" style="display:none;position:fixed;inset:0;z-index:9000;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch">
+  <div id="report-viewer-topbar" style="position:sticky;top:0;background:#fff;border-bottom:2px solid #e5e7eb;padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:1">
+    <button onclick="closeReportViewer()" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">← Volver</button>
+    <button id="report-share-btn" onclick="shareReport()" style="background:#16a34a;color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:1">📤 Compartir / Guardar PDF</button>
+  </div>
+  <div id="report-viewer-body" style="padding:20px 16px 48px;color:#111;font-family:Arial,sans-serif;font-size:13px"></div>
+</div>
+
+<div class="modal-overlay" id="modal-loan">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-loan-title">Nuevo préstamo</div>
+    <div class="form-grp"><label class="form-lbl">Nombre</label>
+      <input class="form-inp" id="loan-name" placeholder="Ej: Gogo cuota" />
+    </div>
+    <div class="form-grp"><label class="form-lbl">Cuota mensual (₡)</label>
+      <input class="form-inp" type="number" id="loan-amount" placeholder="370000" />
+    </div>
+    <div class="form-grp"><label class="form-lbl">Día de pago (1–31)</label>
+      <input class="form-inp" type="number" id="loan-day" placeholder="10" min="1" max="31" />
+    </div>
+    <div class="form-grp"><label class="form-lbl">Fecha inicio (mes/año)</label>
+      <input class="form-inp" type="month" id="loan-start" />
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <div id="loan-del-btn" class="btn-add" style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);color:var(--red);display:none" onclick="deleteLoan()">Eliminar</div>
+      <div style="flex:1"></div>
+      <div class="btn-add" style="background:transparent;color:var(--text2)" onclick="closeModal('modal-loan')">Cancelar</div>
+      <div class="btn-add" onclick="saveLoan()">Guardar</div>
+    </div>
+  </div>
+</div>
+
+<!-- Airbnb Sync -->
+<div class="modal-overlay" id="modal-airbnb">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Sync Airbnb / iCal</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">
+      Pega el link iCal de Airbnb para importar reservas automáticamente.<br>
+      <span style="font-size:11px;color:var(--text3)">En Airbnb: Calendario → Disponibilidad → Exportar calendario</span>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Propiedad</label>
+      <select class="form-inp" id="sync-prop-sel"></select>
+    </div>
+    <div class="form-grp"><label class="form-lbl">Link iCal de Airbnb</label>
+      <input class="form-inp" id="sync-ical-url" placeholder="https://www.airbnb.com/calendar/ical/...ics"></div>
+    <button class="btn-save" id="sync-btn" onclick="syncAirbnb()">Importar reservas</button>
+    <div id="sync-result" style="margin-top:12px;font-size:13px;text-align:center"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, onAuthStateChanged, updatePassword as fbUpdatePassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD-VeL5JzaTcdclQSdefFONL9PQ4Fa7ewU",
+  authDomain: "casa-vacacional-gogo.firebaseapp.com",
+  projectId: "casa-vacacional-gogo",
+  storageBucket: "casa-vacacional-gogo.firebasestorage.app",
+  messagingSenderId: "503202222032",
+  appId: "1:503202222032:web:1f0a7dc20a2d1c2d5333d5"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+// Firestore REST API helper
+const PROJECT_ID = 'casa-vacacional-gogo';
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+async function fsGetToken() {
+  return await auth.currentUser?.getIdToken();
+}
+
+function fsDocToObj(doc) {
+  const obj = {id: doc.name?.split('/').pop()};
+  for(const [k,v] of Object.entries(doc.fields||{})) {
+    if(v.stringValue !== undefined) obj[k] = v.stringValue;
+    else if(v.integerValue !== undefined) obj[k] = parseInt(v.integerValue);
+    else if(v.doubleValue !== undefined) obj[k] = parseFloat(v.doubleValue);
+    else if(v.booleanValue !== undefined) obj[k] = v.booleanValue;
+    else if(v.arrayValue !== undefined) obj[k] = (v.arrayValue.values||[]).map(av => {
+      if(av.mapValue) return fsMapToObj(av.mapValue.fields||{});
+      if(av.stringValue !== undefined) return av.stringValue;
+      if(av.integerValue !== undefined) return parseInt(av.integerValue);
+      if(av.doubleValue !== undefined) return parseFloat(av.doubleValue);
+      return null;
+    });
+    else if(v.mapValue !== undefined) obj[k] = fsMapToObj(v.mapValue.fields||{});
+    else if(v.timestampValue !== undefined) obj[k] = v.timestampValue;
+    else obj[k] = null;
+  }
+  return obj;
+}
+
+function fsMapToObj(fields) {
+  const obj = {};
+  for(const [k,v] of Object.entries(fields)) {
+    if(v.stringValue !== undefined) obj[k] = v.stringValue;
+    else if(v.integerValue !== undefined) obj[k] = parseInt(v.integerValue);
+    else if(v.doubleValue !== undefined) obj[k] = parseFloat(v.doubleValue);
+    else if(v.booleanValue !== undefined) obj[k] = v.booleanValue;
+    else obj[k] = null;
+  }
+  return obj;
+}
+
+function fsObjToDoc(obj) {
+  const fields = {};
+  for(const [k,v] of Object.entries(obj)) {
+    if(k === 'id') continue;
+    if(typeof v === 'string') fields[k] = {stringValue: v};
+    else if(typeof v === 'number') {
+      if(Number.isInteger(v)) fields[k] = {integerValue: String(v)};
+      else fields[k] = {doubleValue: v};
+    }
+    else if(typeof v === 'boolean') fields[k] = {booleanValue: v};
+    else if(Array.isArray(v)) fields[k] = {arrayValue: {values: v.map(item => {
+      if(typeof item === 'object' && item !== null) return {mapValue: {fields: fsObjToDoc(item).fields || {}}};
+      if(typeof item === 'string') return {stringValue: item};
+      if(typeof item === 'number') return Number.isInteger(item) ? {integerValue: String(item)} : {doubleValue: item};
+      return {nullValue: null};
+    })}};
+    else if(v !== null && typeof v === 'object') fields[k] = {mapValue: {fields: fsObjToDoc(v).fields || {}}};
+    else if(v === null) fields[k] = {nullValue: null};
+  }
+  return {fields};
+}
+
+async function fsList(collectionName) {
+  const token = await fsGetToken();
+  const resp = await fetch(`${FS_BASE}/${collectionName}?pageSize=500`, {
+    headers: token ? {Authorization: `Bearer ${token}`} : {}
+  });
+  if(!resp.ok) throw new Error(`Firestore list error: ${resp.status}`);
+  const data = await resp.json();
+  return (data.documents || []).map(fsDocToObj);
+}
+
+async function fsGet(collectionName, docId) {
+  const token = await fsGetToken();
+  const resp = await fetch(`${FS_BASE}/${collectionName}/${docId}`, {
+    headers: token ? {Authorization: `Bearer ${token}`} : {}
+  });
+  if(!resp.ok) throw new Error(`Firestore get error: ${resp.status}`);
+  return fsDocToObj(await resp.json());
+}
+
+async function fsAdd(collectionName, obj) {
+  const token = await fsGetToken();
+  const body = fsObjToDoc({...obj, createdAt: new Date().toISOString()});
+  const resp = await fetch(`${FS_BASE}/${collectionName}`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
+    body: JSON.stringify(body)
+  });
+  if(!resp.ok) throw new Error(`Firestore add error: ${resp.status}`);
+  const doc = await resp.json();
+  return {id: doc.name.split('/').pop(), ...obj};
+}
+
+async function fsUpdate(collectionName, docId, obj) {
+  const token = await fsGetToken();
+  const fields = fsObjToDoc({...obj, updatedAt: new Date().toISOString()}).fields;
+  const updateMask = Object.keys(fields).map(k => `updateMask.fieldPaths=${k}`).join('&');
+  const resp = await fetch(`${FS_BASE}/${collectionName}/${docId}?${updateMask}`, {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
+    body: JSON.stringify({fields})
+  });
+  if(!resp.ok) throw new Error(`Firestore update error: ${resp.status}`);
+  return true;
+}
+
+async function fsDelete(collectionName, docId) {
+  const token = await fsGetToken();
+  const resp = await fetch(`${FS_BASE}/${collectionName}/${docId}`, {
+    method: 'DELETE',
+    headers: token ? {Authorization: `Bearer ${token}`} : {}
+  });
+  if(!resp.ok) throw new Error(`Firestore delete error: ${resp.status}`);
+  return true;
+}
+
+async function fsSet(collectionName, docId, obj) {
+  const token = await fsGetToken();
+  const body = fsObjToDoc({...obj, createdAt: new Date().toISOString()});
+  const resp = await fetch(`${FS_BASE}/${collectionName}/${docId}`, {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
+    body: JSON.stringify(body)
+  });
+  if(!resp.ok) throw new Error(`Firestore set error: ${resp.status}`);
+  return true;
+}
+
+// ── STATE ──
+let currentUser = null;
+let userProfile = null;
+let properties = [];
+let reservations = [];
+let expenses = [];
+let currency = localStorage.getItem('vt-currency') || 'USD';
+let exchangeRate = parseFloat(localStorage.getItem('vt-exchange-rate')) || 520;
+let exchangeRateDate = localStorage.getItem('vt-exchange-rate-date') || '';
+
+async function fetchExchangeRate() {
+  try {
+    // BCCR API - tipo de cambio compra dólar
+    const today = new Date().toISOString().split('T')[0];
+    if(exchangeRateDate === today) return; // already fresh today
+    const url = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(
+      'https://gee.bccr.fi.cr/Indicadores/Suscripciones/WS/wsindicadoreseconomicos.asmx/ObtenerIndicadoresEconomicos?Indicador=317&FechaInicio=' + today + '&FechaFinal=' + today + '&Nombre=Jorge&SubNiveles=N&CorreoElectronico=test@test.com&Token=test'
+    );
+    const resp = await fetch(url);
+    const text = await resp.text();
+    const match = text.match(/<NUM_VALOR>([\d.,]+)<\/NUM_VALOR>/);
+    if(match) {
+      const rate = parseFloat(match[1].replace(',','.'));
+      if(rate > 400 && rate < 800) {
+        exchangeRate = rate;
+        exchangeRateDate = today;
+        localStorage.setItem('vt-exchange-rate', rate);
+        localStorage.setItem('vt-exchange-rate-date', today);
+        console.log('Exchange rate updated:', rate);
+        return;
+      }
+    }
+    // Fallback: Banco Central API v2
+    const url2 = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://apis.gometa.org/tdc/tdc.json');
+    const resp2 = await fetch(url2);
+    const data2 = await resp2.json();
+    if(data2?.buy) {
+      exchangeRate = parseFloat(data2.buy);
+      exchangeRateDate = today;
+      localStorage.setItem('vt-exchange-rate', exchangeRate);
+      localStorage.setItem('vt-exchange-rate-date', today);
+      console.log('Exchange rate (gometa):', exchangeRate);
+    }
+  } catch(e) {
+    console.log('Exchange rate fetch error, using cached:', exchangeRate);
+  }
+}
+let currentView = 'overview';
+let editingPropId = null;
+let editingResId = null;
+let editingExpId = null;
+let selectedResProp = 'all';
+let selectedExpProp = 'all';
+let selectedRptProp = 'all';
+let resMonth = new Date().getMonth();
+let resYear = new Date().getFullYear();
+let rptMonth = new Date().getMonth();
+let rptYear = new Date().getFullYear();
+let globalMonth = new Date().getMonth();
+let globalYear = new Date().getFullYear();
+let expFilter = 'all';
+const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// ── FORMAT ──
+function fmt(n) {
+  // All amounts stored in CRC
+  if (currency === 'CRC') {
+    return '₡' + Number(n).toLocaleString('es-CR', {minimumFractionDigits:0, maximumFractionDigits:0});
+  } else {
+    // Convert CRC to USD using BCCR rate
+    const usd = Number(n) / exchangeRate;
+    return '$' + usd.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+}
+function fmtDate(d) { if (!d) return ''; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y}`; }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ── TOAST ──
+window.showToast = function(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── CURRENCY ──
+window.setCurrency = function(c) {
+  currency = c;
+  localStorage.setItem('vt-currency', c);
+  document.getElementById('cur-usd').classList.toggle('active', c === 'USD');
+  document.getElementById('cur-crc').classList.toggle('active', c === 'CRC');
+  renderCurrentView();
+}
+
+// ── AUTH ──
+window.doLogin = async function() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pass = document.getElementById('auth-pass').value;
+  const btn = document.getElementById('auth-login-btn');
+  const err = document.getElementById('auth-err');
+  err.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Ingresando...';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    const msgs = { 'auth/invalid-credential':'Correo o contraseña incorrectos', 'auth/user-not-found':'Usuario no encontrado', 'auth/wrong-password':'Contraseña incorrecta', 'auth/invalid-email':'Correo inválido', 'auth/too-many-requests':'Demasiados intentos. Intenta más tarde.' };
+    err.textContent = msgs[e.code] || 'Error al iniciar sesión';
+    btn.disabled = false;
+    btn.textContent = 'Iniciar sesión';
+  }
+}
+
+window.doLogout = async function() {
+  closeDropdown();
+  await signOut(auth);
+}
+
+// ── AUTH STATE ──
+// Set persistence first, then subscribe — guarantees session survives page reload
+setPersistence(auth, browserLocalPersistence)
+  .catch(e => console.log('Persistence error:', e))
+  .finally(() => {
+    onAuthStateChanged(auth, async (user) => {
+      document.getElementById('loader').style.display = 'none';
+      if (user) {
+        currentUser = user;
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('app').classList.add('visible');
+        await loadUserProfile();
+        await loadData();
+        initApp();
+      } else {
+        currentUser = null;
+        userProfile = null;
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('app').classList.remove('visible');
+        document.getElementById('auth-login-btn').disabled = false;
+        document.getElementById('auth-login-btn').textContent = 'Iniciar sesión';
+      }
+    });
+  });
+
+// ── LOAD PROFILE ──
+async function loadUserProfile() {
+  const snap = await fsGet('users', currentUser.uid);
+  if (snap) {
+    userProfile = snap;
+  } else {
+    // First user ever = admin
+    const allUsers = await fsList('users');
+    const role = allUsers.length === 0 ? 'admin' : 'viewer';
+    userProfile = { email: currentUser.email, name: currentUser.email.split('@')[0], role };
+    await fsSet('users', currentUser.uid, userProfile);
+  }
+  const initials = (userProfile.name || userProfile.email || '?').slice(0,2).toUpperCase();
+  document.getElementById('avatar-initials').textContent = initials;
+  document.getElementById('settings-email').textContent = userProfile.email || currentUser.email;
+  document.getElementById('settings-role').textContent = userProfile.role === 'admin' ? '🔑 Administrador' : '👁 Solo lectura';
+  // Expose globally so window functions can access it
+  window._userProfile = userProfile;
+  window._currentUser = currentUser;
+  window._getCurrentUserName = function() {
+    return window._userProfile?.name || window._userProfile?.email || window._currentUser?.email || 'Desconocido';
+  };
+}
+
+// ── LOAD DATA ──
+async function loadData() {
+  // Properties
+  const pSnap = await fsList('properties');
+  properties = pSnap;
+  // Reservations
+  const rSnap = await fsList('reservations');
+  reservations = rSnap;
+  // Expenses
+  const eSnap = await fsList('expenses');
+  expenses = eSnap;
+  // Providers, Visits, Payments
+  const pvSnap = await fsList('providers');
+  providers = pvSnap;
+  const vSnap = await fsList('visits');
+  visits = vSnap;
+  const pySnap = await fsList('payments');
+  payments = pySnap;
+  // Loans
+  const lSnap = await fsList('loans');
+  loans = lSnap;
+  const lpSnap = await fsList('loan_payments');
+  loanPayments = lpSnap;
+}
+
+// ── INIT ──
+function initApp() {
+  const isAdmin = userProfile?.role === 'admin';
+  document.getElementById('tab-admin').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('btn-add-prop').style.display = isAdmin ? 'flex' : 'none';
+  updateCurrencyUI();
+  showView('overview');
+}
+
+function updateCurrencyUI() {
+  document.getElementById('cur-usd').classList.toggle('active', currency === 'USD');
+  document.getElementById('cur-crc').classList.toggle('active', currency === 'CRC');
+}
+
+// ── NAVIGATION ──
+window.showView = function(v) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v)?.classList.add('active');
+  document.querySelector(`.nav-tab[data-view="${v}"]`)?.classList.add('active');
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  switch(currentView) {
+    case 'overview': renderOverview(); break;
+    case 'properties': renderProperties(); break;
+    case 'reservations': renderReservations(); break;
+    case 'expenses': renderExpenses(); break;
+    case 'report': renderReport(); break;
+    case 'admin': renderAdmin(); break;
+    case 'providers': renderProviders(); break;
+    case 'ganancias': renderGanancias(); break;
+    case 'loans': renderLoans(); break;
+    case 'settings': break;
+  }
+}
+
+// ── DROPDOWN ──
+window.toggleDropdown = function() {
+  document.getElementById('dropdown').classList.toggle('open');
+}
+window.closeDropdown = function() {
+  document.getElementById('dropdown').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#avatar-btn') && !e.target.closest('#dropdown')) closeDropdown();
+});
+
+// ── OVERVIEW ──
+let overviewMode = 'ytd';
+
+window.setOverviewMode = function(mode) {
+  overviewMode = mode;
+  document.getElementById('view-monthly').classList.toggle('active', mode === 'monthly');
+  document.getElementById('view-ytd').classList.toggle('active', mode === 'ytd');
+  document.getElementById('overview-month-nav').style.display = mode === 'monthly' ? 'flex' : 'none';
+  document.getElementById('overview-year-nav').style.display = mode === 'ytd' ? 'flex' : 'none';
+  renderOverview();
+}
+
+window.changeGlobalYear = function(d) {
+  globalYear += d;
+  renderOverview();
+}
+
+function getYearData(propId, year) {
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+  const lastMonth = year < currentYear ? 11 : currentMonth;
+  let totalInc = 0, totalExp = 0, totalOccDays = 0, totalDays = 0;
+  for(let m = 0; m <= lastMonth; m++) {
+    const mRes = getMonthRes(propId, m, year);
+    const mExp = getMonthExp(propId, m, year);
+    totalInc += mRes.reduce((s,r) => s + parseFloat(r.amount||0), 0);
+    totalExp += mExp.reduce((s,e) => s + parseFloat(e.amount||0), 0);
+    if(propId !== 'all') totalOccDays += getOccDays(propId, m, year);
+    totalDays += new Date(year, m+1, 0).getDate();
+  }
+  return { totalInc, totalExp, totalNet: totalInc - totalExp, totalOccDays, totalDays, months: lastMonth + 1 };
+}
+
+function renderOverview() {
+  document.getElementById('global-month-lbl').textContent = `${months[globalMonth]} ${globalYear}`;
+  document.getElementById('global-year-lbl').textContent = `${globalYear}`;
+  const cont = document.getElementById('overview-content');
+  if (!properties.length) {
+    cont.innerHTML = `<div class="empty"><div class="empty-icon">🏠</div><div class="empty-text">No hay propiedades registradas.<br>Agrega una en la sección Propiedades.</div></div>`;
+    return;
+  }
+
+  if(overviewMode === 'ytd') {
+    renderYTD(cont);
+  } else {
+    renderMonthly(cont);
+  }
+}
+
+function renderYTD(cont) {
+  const year = globalYear;
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth();
+  const monthsElapsed = year < currentYear ? 12 : currentMonth + 1;
+
+  // Global YTD totals
+  let gInc = 0, gExp = 0, gOccDays = 0, gTotalDays = 0;
+  properties.forEach(p => {
+    const d = getYearData(p.id, year);
+    gInc += d.totalInc; gExp += d.totalExp;
+    gOccDays += d.totalOccDays; gTotalDays += d.totalDays;
+  });
+  const gNet = gInc - gExp;
+  const gOccPct = gTotalDays > 0 ? Math.round(gOccDays / gTotalDays * 100) : 0;
+
+  let html = `
+  <div style="background:linear-gradient(135deg,var(--greenDim2),rgba(74,222,128,0.04));border:1px solid rgba(74,222,128,0.15);border-radius:var(--radius);padding:20px;margin-bottom:12px">
+    <div style="font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:16px">
+      📅 Año completo ${year} · ${monthsElapsed} meses
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div>
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Ingresos YTD</div>
+        <div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--green)">${fmt(gInc)}</div>
+      </div>
+      <div>
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Gastos YTD</div>
+        <div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--red)">${fmt(gExp)}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <div>
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Neto YTD</div>
+        <div style="font-family:'Playfair Display',serif;font-size:26px;color:${gNet>=0?'var(--green)':'var(--red)'}">${fmt(gNet)}</div>
+      </div>
+      <div>
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Promedio mensual</div>
+        <div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--blue)">${fmt(monthsElapsed > 0 ? gNet/monthsElapsed : 0)}</div>
+      </div>
+    </div>
+  </div>`;
+
+  // Per property YTD
+  html += `<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">Por propiedad · ${year}</div>`;
+
+  properties.forEach(p => {
+    const d = getYearData(p.id, year);
+    const occPct = d.totalDays > 0 ? Math.round(d.totalOccDays / d.totalDays * 100) : 0;
+    const avgNight = d.totalOccDays > 0 ? d.totalInc / d.totalOccDays : 0;
+    html += `
+    <div class="prop-card" onclick="selectPropAndGo('${p.id}')">
+      <div class="prop-header">
+        <div class="prop-icon">${p.icon||'🏠'}</div>
+        <div style="flex:1"><div class="prop-name">${p.name}</div><div class="prop-loc">${p.location||''}</div></div>
+        <div style="font-size:10px;color:var(--text3)">${year}</div>
+      </div>
+      <div class="prop-stats">
+        <div class="prop-stat"><div class="val inc">${fmt(d.totalInc)}</div><div class="lbl">Ingresos</div></div>
+        <div class="prop-stat"><div class="val exp">${fmt(d.totalExp)}</div><div class="lbl">Gastos</div></div>
+        <div class="prop-stat"><div class="val net" style="color:${d.totalNet>=0?'var(--green)':'var(--red)'}">${fmt(d.totalNet)}</div><div class="lbl">Neto</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
+        <div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:14px;font-weight:700;color:var(--blue)">${occPct}%</div>
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Ocupación</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:14px;font-weight:700;color:var(--gold)">${d.totalOccDays}</div>
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Días ocup.</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:14px;font-weight:700;color:var(--green)">${fmt(avgNight)}</div>
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Avg/noche</div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  cont.innerHTML = html;
+}
+
+function renderMonthly(cont) {
+  let totalInc = 0, totalExp = 0;
+  properties.forEach(p => {
+    const pRes = getMonthRes(p.id, globalMonth, globalYear);
+    const pExp = getMonthExp(p.id, globalMonth, globalYear);
+    totalInc += pRes.reduce((s,r) => s + parseFloat(r.amount||0), 0);
+    totalExp += pExp.reduce((s,e) => s + parseFloat(e.amount||0), 0);
+  });
+  const totalNet = totalInc - totalExp;
+
+  let html = `
+  <div class="global-stat">
+    <div class="global-stat-hdr"><div class="global-stat-title">Ingresos del mes</div><span style="font-size:20px">🏠</span></div>
+    <div class="global-big inc">${fmt(totalInc)}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+    <div class="global-stat">
+      <div class="global-stat-title" style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px">Gastos</div>
+      <div class="global-big exp" style="font-size:24px">${fmt(totalExp)}</div>
+    </div>
+    <div class="global-stat">
+      <div class="global-stat-title" style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px">Neto</div>
+      <div class="global-big net" style="font-size:24px;color:${totalNet>=0?'var(--green)':'var(--red)'}">${fmt(totalNet)}</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">Por propiedad</div>`;
+
+  properties.forEach(p => {
+    const pRes = getMonthRes(p.id, globalMonth, globalYear);
+    const pExp = getMonthExp(p.id, globalMonth, globalYear);
+    const inc = pRes.reduce((s,r) => s + parseFloat(r.amount||0), 0);
+    const exp = pExp.reduce((s,e) => s + parseFloat(e.amount||0), 0);
+    const net = inc - exp;
+    const occ = getOccDays(p.id, globalMonth, globalYear);
+    const dim = new Date(globalYear, globalMonth+1, 0).getDate();
+    html += `
+    <div class="prop-card" onclick="selectPropAndGo('${p.id}')">
+      <div class="prop-header">
+        <div class="prop-icon">${p.icon||'🏠'}</div>
+        <div><div class="prop-name">${p.name}</div><div class="prop-loc">${p.location||''}</div></div>
+      </div>
+      <div class="prop-stats">
+        <div class="prop-stat"><div class="val inc">${fmt(inc)}</div><div class="lbl">Ingresos</div></div>
+        <div class="prop-stat"><div class="val exp">${fmt(exp)}</div><div class="lbl">Gastos</div></div>
+        <div class="prop-stat"><div class="val net" style="color:${net>=0?'var(--green)':'var(--red)'}">${fmt(net)}</div><div class="lbl">Neto</div></div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--text3)">${occ} días ocupados de ${dim} (${Math.round(occ/dim*100)}%)</div>
+    </div>`;
+  });
+
+  cont.innerHTML = html;
+}
+
+window.changeGlobalMonth = function(d) {
+  globalMonth += d;
+  if (globalMonth < 0) { globalMonth = 11; globalYear--; }
+  if (globalMonth > 11) { globalMonth = 0; globalYear++; }
+  renderOverview();
+}
+
+window.selectPropAndGo = function(propId) {
+  selectedResProp = propId;
+  selectedExpProp = propId;
+  selectedRptProp = propId;
+  showView('reservations');
+}
+
+// ── PROPERTIES ──
+function renderProperties() {
+  const c = document.getElementById('props-list');
+  if (!properties.length) {
+    c.innerHTML = `<div class="empty"><div class="empty-icon">🏠</div><div class="empty-text">No hay propiedades aún.<br>${userProfile?.role==='admin'?'Toca + para agregar una.':'Pídele al administrador que agregue propiedades.'}</div></div>`;
+    return;
+  }
+  c.innerHTML = properties.map(p => {
+    const allRes = reservations.filter(r => r.propertyId === p.id);
+    const allExp = expenses.filter(e => e.propertyId === p.id);
+    const totalInc = allRes.reduce((s,r) => s+parseFloat(r.amount||0), 0);
+    const totalExp = allExp.reduce((s,e) => s+parseFloat(e.amount||0), 0);
+    return `
+    <div class="prop-card" onclick="${userProfile?.role==='admin'?`editProp('${p.id}')`:`selectPropAndGo('${p.id}')`}">
+      <div class="prop-header">
+        <div class="prop-icon">${p.icon||'🏠'}</div>
+        <div style="flex:1"><div class="prop-name">${p.name}</div><div class="prop-loc">${p.location||'Sin ubicación'}</div></div>
+        <div style="font-size:11px;color:var(--text3)">${allRes.length} reservas</div>
+      </div>
+      <div class="prop-stats">
+        <div class="prop-stat"><div class="val inc">${fmt(totalInc)}</div><div class="lbl">Total Ing.</div></div>
+        <div class="prop-stat"><div class="val exp">${fmt(totalExp)}</div><div class="lbl">Total Gas.</div></div>
+        <div class="prop-stat"><div class="val net" style="color:${totalInc-totalExp>=0?'var(--green)':'var(--red)'}">${fmt(totalInc-totalExp)}</div><div class="lbl">Neto</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.openAddProp = function() {
+  editingPropId = null;
+  document.getElementById('modal-prop-title').textContent = 'Nueva propiedad';
+  document.getElementById('prop-name-inp').value = '';
+  document.getElementById('prop-loc-inp').value = '';
+  document.getElementById('prop-icon-inp').value = '🏠';
+  document.getElementById('prop-del-btn').style.display = 'none';
+  openModal('modal-prop');
+}
+
+window.editProp = function(id) {
+  const p = properties.find(x => x.id === id);
+  if (!p) return;
+  editingPropId = id;
+  document.getElementById('modal-prop-title').textContent = 'Editar propiedad';
+  document.getElementById('prop-name-inp').value = p.name || '';
+  document.getElementById('prop-loc-inp').value = p.location || '';
+  document.getElementById('prop-icon-inp').value = p.icon || '🏠';
+  document.getElementById('prop-del-btn').style.display = 'block';
+  openModal('modal-prop');
+}
+
+window.saveProp = async function() {
+  const name = document.getElementById('prop-name-inp').value.trim();
+  const location = document.getElementById('prop-loc-inp').value.trim();
+  const icon = document.getElementById('prop-icon-inp').value.trim() || '🏠';
+  if (!name) { showToast('⚠️ El nombre es requerido'); return; }
+  const btn = document.getElementById('prop-save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  try {
+    if (editingPropId) {
+      await fsUpdate('properties', editingPropId, {name,location,icon,updatedBy:currentUser.uid,updatedByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      const i = properties.findIndex(x=>x.id===editingPropId);
+      if(i>=0) properties[i] = {...properties[i],name,location,icon};
+    } else {
+      const newDoc = await fsAdd('properties', {name,location,icon,createdBy:currentUser.uid,createdByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      properties.push({id:newDoc.id,name,location,icon});
+    }
+    closeModal('modal-prop');
+    renderProperties();
+    showToast('✓ Propiedad guardada');
+  } catch(e) { showToast('Error: ' + e.message); }
+  btn.disabled = false; btn.textContent = 'Guardar propiedad';
+}
+
+window.deleteProp = async function() {
+  if (!confirm('¿Eliminar esta propiedad? También se eliminarán sus reservas y gastos.')) return;
+  try {
+    await fsDelete('properties', editingPropId);
+    properties = properties.filter(x=>x.id!==editingPropId);
+    // clean up reservations and expenses
+    const rDel = reservations.filter(r=>r.propertyId===editingPropId);
+    const eDel = expenses.filter(e=>e.propertyId===editingPropId);
+    for(const r of rDel) await fsDelete('reservations', r.id);
+    for(const e of eDel) await fsDelete('expenses', e.id);
+    reservations = reservations.filter(r=>r.propertyId!==editingPropId);
+    expenses = expenses.filter(e=>e.propertyId!==editingPropId);
+    closeModal('modal-prop');
+    renderProperties();
+    showToast('✓ Propiedad eliminada');
+  } catch(e) { showToast('Error: ' + e.message); }
+}
+
+// ── RESERVATIONS ──
+function getMonthRes(propId, m, y) {
+  return reservations.filter(r => {
+    if (propId !== 'all' && r.propertyId !== propId) return false;
+    const ci = new Date(r.checkin+'T12:00:00'), co = new Date(r.checkout+'T12:00:00');
+    return ci <= new Date(y,m+1,0) && co >= new Date(y,m,1);
+  });
+}
+
+function getOccDays(propId, m, y) {
+  const occ = new Set();
+  reservations.filter(r => r.propertyId === propId).forEach(r => {
+    let cur = new Date(r.checkin+'T12:00:00');
+    const end = new Date(r.checkout+'T12:00:00');
+    while(cur < end) {
+      if(cur.getMonth()===m && cur.getFullYear()===y) occ.add(cur.getDate());
+      cur.setDate(cur.getDate()+1);
+    }
+  });
+  return occ.size;
+}
+
+function getOccupiedMap(propId, m, y) {
+  const occ = {};
+  reservations.filter(r => r.propertyId === propId || propId === 'all').forEach(r => {
+    let cur = new Date(r.checkin+'T12:00:00');
+    const end = new Date(r.checkout+'T12:00:00');
+    while(cur < end) {
+      if(cur.getMonth()===m && cur.getFullYear()===y) {
+        const d = cur.getDate();
+        if(!occ[d]) occ[d] = [];
+        occ[d].push(r);
+      }
+      cur.setDate(cur.getDate()+1);
+    }
+  });
+  return occ;
+}
+
+function buildPropSelector(containerId, selected, onSelect) {
+  const c = document.getElementById(containerId);
+  let html = `<div class="prop-pill ${selected==='all'?'active':''}" onclick="${onSelect}('all')">Todas</div>`;
+  html += properties.map(p => `<div class="prop-pill ${selected===p.id?'active':''}" onclick="${onSelect}('${p.id}')">${p.icon||'🏠'} ${p.name}</div>`).join('');
+  c.innerHTML = html;
+}
+
+function buildPropOptions(selId, currentVal) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = properties.map(p => `<option value="${p.id}" ${p.id===currentVal?'selected':''}>${p.icon||'🏠'} ${p.name}</option>`).join('');
+}
+
+window.setResProp = function(id) {
+  selectedResProp = id;
+  renderReservations();
+}
+
+function renderReservations() {
+  buildPropSelector('res-prop-selector', selectedResProp, 'setResProp');
+  document.getElementById('res-month-lbl').textContent = `${months[resMonth]} ${resYear}`;
+
+  // Calendar with colors
+  const propId = selectedResProp;
+  const filteredRes = reservations.filter(r => (propId==='all' || r.propertyId===propId));
+  const monthRes = getMonthRes(propId, resMonth, resYear);
+  const {calHtml, legendHtml, dayMap, dim} = buildColorCalendar(filteredRes, resMonth, resYear, 'calDayClick');
+  const occCount = Object.keys(dayMap).length;
+
+  document.getElementById('cal-container').innerHTML = `
+  <div class="cal-wrap">
+    <div class="cal-hdr">
+      <div style="font-size:13px;font-weight:600;color:var(--text)">${months[resMonth]} ${resYear}</div>
+      <div style="display:flex;gap:6px">
+        <button class="cal-nav-btn" onclick="changeResMonth(-1)">‹</button>
+        <button class="cal-nav-btn" onclick="changeResMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-wdays"><div class="cal-wday">D</div><div class="cal-wday">L</div><div class="cal-wday">M</div><div class="cal-wday">M</div><div class="cal-wday">J</div><div class="cal-wday">V</div><div class="cal-wday">S</div></div>
+      <div class="cal-days">${calHtml}</div>
+    </div>
+    <div class="occ-bar">
+      <div class="occ-item"><div class="ov">${occCount}</div><div class="ol">Días ocup.</div></div>
+      <div class="occ-div"></div>
+      <div class="occ-item"><div class="ov">${dim > 0 ? Math.round(occCount/dim*100) : 0}%</div><div class="ol">Ocupación</div></div>
+      <div class="occ-div"></div>
+      <div class="occ-item"><div class="ov">${monthRes.length}</div><div class="ol">Reservas</div></div>
+    </div>
+    ${legendHtml}
+  </div>`;
+
+  const rList = document.getElementById('res-list');
+  if(!monthRes.length) { rList.innerHTML = `<div class="empty"><div class="empty-icon">📅</div><div class="empty-text">No hay reservas este mes</div></div>`; return; }
+  monthRes.sort((a,b)=>a.checkin.localeCompare(b.checkin));
+
+  // Get color index for each reservation (same order as calendar)
+  const resColorIdx = {};
+  filteredRes.forEach((r, i) => { resColorIdx[r.id] = i % RES_COLORS.length; });
+
+  rList.innerHTML = `<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">${monthRes.length} reserva${monthRes.length!==1?'s':''} este mes</div>` +
+  monthRes.map(r => {
+    const n = Math.round((new Date(r.checkout+'T12:00:00')-new Date(r.checkin+'T12:00:00'))/86400000);
+    const prop = properties.find(p=>p.id===r.propertyId);
+    const colorIdx = resColorIdx[r.id] ?? 0;
+    const color = RES_COLORS[colorIdx];
+    const dimColor = RES_COLORS_DIM[colorIdx];
+    const advTotal = (r.advances||[]).reduce((s,a)=>s+parseFloat(a.amount||0),0);
+    const balance = parseFloat(r.amount||0) - advTotal;
+    return `<div class="list-item" onclick="showResDetail('${r.id}')" style="border-left:3px solid ${color};padding-left:13px">
+      <div style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0;margin-top:2px"></div>
+      <div class="li-info">
+        <div class="li-name" style="display:flex;align-items:center;gap:8px">
+          ${r.guest}
+          ${advTotal>0?`<span style="font-size:9px;padding:2px 6px;border-radius:99px;background:rgba(74,222,128,0.12);color:var(--green);font-weight:700">Adelanto ✓</span>`:''}
+        </div>
+        <div class="li-meta">${fmtDate(r.checkin)} → ${fmtDate(r.checkout)} · ${n} noches${prop?' · '+prop.name:''} · ${r.platform}${r.createdByName?' · '+r.createdByName:''}</div>
+        ${balance>0?`<div style="font-size:11px;color:var(--red);margin-top:2px">Pendiente: ${fmt(balance)}</div>`:''}
+      </div>
+      <div class="li-amt inc">${fmt(r.amount||0)}</div>
+    </div>`;
+  }).join('');
+}
+
+window.calDayClick = function(day, dateStr) {
+  const propId = selectedResProp;
+  const filteredRes = reservations.filter(r => propId==='all' || r.propertyId===propId);
+  const {dayMap} = buildColorCalendar(filteredRes, resMonth, resYear, 'calDayClick');
+  if(dayMap[day] && dayMap[day].length) showResDetail(dayMap[day][0].res.id);
+  else { document.getElementById('res-checkin').value = dateStr; openAddReservation(); }
+}
+
+window.changeResMonth = function(d) {
+  resMonth += d;
+  if(resMonth<0){resMonth=11;resYear--;}
+  if(resMonth>11){resMonth=0;resYear++;}
+  renderReservations();
+}
+
+window.openAddReservation = function(id) {
+  editingResId = null;
+  currentAdvances = [];
+  document.getElementById('modal-res-title').textContent = 'Nueva reserva';
+  document.getElementById('res-del-btn').style.display = 'none';
+  buildPropOptions('res-prop-sel', selectedResProp==='all'?(properties[0]?.id||''):selectedResProp);
+  document.getElementById('res-guest').value = '';
+  const ciEl = document.getElementById('res-checkin');
+  // Use already-set checkin (from calendar tap) or today
+  const defaultCheckin = ciEl.value || todayStr();
+  ciEl.value = defaultCheckin;
+  // Set checkout to day after checkin
+  const tmrw = new Date(defaultCheckin + 'T12:00:00');
+  tmrw.setDate(tmrw.getDate() + 1);
+  document.getElementById('res-checkout').value = tmrw.toISOString().split('T')[0];
+  document.getElementById('res-amount').value = '';
+  document.getElementById('res-platform').value = 'Airbnb';
+  document.getElementById('res-guests').value = '';
+  document.getElementById('res-notes').value = '';
+  renderAdvanceRows();
+  openModal('modal-res');
+}
+
+window.showResDetail = function(id) {
+  const r = reservations.find(x=>x.id===id);
+  if(!r) return;
+  const n = Math.round((new Date(r.checkout+'T12:00:00')-new Date(r.checkin+'T12:00:00'))/86400000);
+  const prop = properties.find(p=>p.id===r.propertyId);
+  document.getElementById('modal-res-detail-content').innerHTML = `
+  <div class="modal-handle"></div>
+  <div class="detail-hdr">
+    <h2>🏠 ${r.guest}</h2>
+    <div class="damt inc">${fmt(r.amount||0)}</div>
+  </div>
+  <div class="detail-drow"><span class="dk">Propiedad</span><span class="dv">${prop?.name||'—'}</span></div>
+  <div class="detail-drow"><span class="dk">Check-in</span><span class="dv">${fmtDate(r.checkin)}</span></div>
+  <div class="detail-drow"><span class="dk">Check-out</span><span class="dv">${fmtDate(r.checkout)}</span></div>
+  <div class="detail-drow"><span class="dk">Noches</span><span class="dv">${n}</span></div>
+  <div class="detail-drow"><span class="dk">Por noche</span><span class="dv">${n>0?fmt((r.amount||0)/n):'—'}</span></div>
+  <div class="detail-drow"><span class="dk">Plataforma</span><span class="dv">${r.platform||'—'}</span></div>
+  <div class="detail-drow"><span class="dk">Huéspedes</span><span class="dv">${r.guests||1}</span></div>
+  ${r.notes?`<div class="detail-drow"><span class="dk">Notas</span><span class="dv">${r.notes}</span></div>`:''}
+  ${r.createdByName?`<div class="detail-drow"><span class="dk">Agregado por</span><span class="dv" style="color:var(--text3)">${r.createdByName}${r.updatedByName?' · Editado por '+r.updatedByName:''}</span></div>`:''}
+  ${(r.advances&&r.advances.length)?`
+  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-weight:600">Adelantos</div>
+    ${r.advances.map(a=>`<div class="detail-drow"><span class="dk">${a.date?fmtDate(a.date):'Sin fecha'}</span><span class="dv" style="color:var(--green)">${fmt(a.amount)}</span></div>`).join('')}
+    <div class="detail-drow" style="margin-top:4px"><span class="dk">Total adelantado</span><span class="dv" style="color:var(--green);font-weight:700">${fmt(r.advances.reduce((s,a)=>s+(parseFloat(a.amount)||0),0))}</span></div>
+    <div class="detail-drow"><span class="dk">Saldo pendiente</span><span class="dv" style="color:${(r.amount-r.advances.reduce((s,a)=>s+(parseFloat(a.amount)||0),0))<=0?'var(--green)':'var(--red)'};font-weight:700">${fmt(Math.max(0,r.amount-r.advances.reduce((s,a)=>s+(parseFloat(a.amount)||0),0)))}</span></div>
+  </div>`:''}
+  <br>
+  <button class="btn-save" onclick="editReservation('${id}')">✏️ Editar</button>
+  <button class="btn-danger" onclick="deleteReservationDirect('${id}')">Eliminar reserva</button>`;
+  openModal('modal-res-detail');
+}
+
+window.editReservation = function(id) {
+  closeModal('modal-res-detail');
+  const r = reservations.find(x=>x.id===id);
+  if(!r) return;
+  editingResId = id;
+  document.getElementById('modal-res-title').textContent = 'Editar reserva';
+  document.getElementById('res-del-btn').style.display = 'block';
+  buildPropOptions('res-prop-sel', r.propertyId);
+  document.getElementById('res-guest').value = r.guest||'';
+  document.getElementById('res-checkin').value = r.checkin||'';
+  document.getElementById('res-checkout').value = r.checkout||'';
+  document.getElementById('res-amount').value = r.amount||'';
+  document.getElementById('res-platform').value = r.platform||'Airbnb';
+  document.getElementById('res-guests').value = r.guests||'';
+  document.getElementById('res-notes').value = r.notes||'';
+  currentAdvances = (r.advances||[]).map((a,i) => ({id:'adv-'+i, date:a.date||'', amount:a.amount||''}));
+  renderAdvanceRows();
+  setTimeout(() => openModal('modal-res'), 300);
+}
+
+window.saveReservation = async function() {
+  const propId = document.getElementById('res-prop-sel').value;
+  const guest = document.getElementById('res-guest').value.trim();
+  const checkin = document.getElementById('res-checkin').value;
+  const checkout = document.getElementById('res-checkout').value;
+  const amount = parseFloat(document.getElementById('res-amount').value)||0;
+  const platform = document.getElementById('res-platform').value;
+  const guests = parseInt(document.getElementById('res-guests').value)||1;
+  const notes = document.getElementById('res-notes').value.trim();
+  if(!guest||!checkin||!checkout) { showToast('⚠️ Completa todos los campos'); return; }
+  if(checkin>=checkout) { showToast('⚠️ Check-out debe ser después del check-in'); return; }
+  const btn = document.getElementById('res-save-btn');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const advances = currentAdvances.filter(a=>a.amount).map(a=>({date:a.date,amount:parseFloat(a.amount)||0}));
+  const data = {propertyId:propId,guest,checkin,checkout,amount,platform,guests,notes,advances};
+  try {
+    if(editingResId) {
+      await fsUpdate('reservations', editingResId, {...data,updatedBy:currentUser.uid,updatedByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      const i = reservations.findIndex(x=>x.id===editingResId);
+      if(i>=0) reservations[i]={...reservations[i],...data};
+    } else {
+      const newDoc = await fsAdd('reservations', {...data,createdBy:currentUser.uid,createdByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      reservations.push({id:newDoc.id,...data});
+    }
+    closeModal('modal-res');
+    renderReservations();
+    showToast('✓ Reserva guardada');
+  } catch(e) { showToast('Error: '+e.message); }
+  btn.disabled=false; btn.textContent='Guardar reserva';
+}
+
+window.deleteReservation = async function() {
+  if(!editingResId) return;
+  await deleteReservationDirect(editingResId);
+  closeModal('modal-res');
+}
+
+window.deleteReservationDirect = async function(id) {
+  if(!confirm('¿Eliminar esta reserva?')) return;
+  try {
+    await fsDelete('reservations', id);
+    reservations = reservations.filter(x=>x.id!==id);
+    closeModal('modal-res-detail');
+    renderReservations();
+    showToast('✓ Reserva eliminada');
+  } catch(e) { showToast('Error: '+e.message); }
+}
+
+// ── EXPENSES ──
+function getMonthExp(propId, m, y) {
+  return expenses.filter(e => {
+    if(propId!=='all' && e.propertyId!==propId) return false;
+    const d = new Date(e.date+'T12:00:00');
+    if(e.frequency==='mensual') return true;
+    return d.getMonth()===m && d.getFullYear()===y;
+  });
+}
+
+window.setExpProp = function(id) {
+  selectedExpProp = id;
+  renderExpenses();
+}
+
+window.setExpFilter = function(f, el) {
+  expFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderExpenses();
+}
+
+const catIcon = {'Electricidad':'⚡','Agua':'💧','Internet':'📶','Limpieza':'🧹','Piscina':'🏊','Mantenimiento':'🔧','Gas':'🔥','Jardinería':'🌿','Impuestos':'📋','Seguro':'🛡️','Otro':'📦'};
+const catCls = {'Electricidad':'utilities','Agua':'utilities','Gas':'utilities','Limpieza':'cleaning','Piscina':'pool','Internet':'internet','Mantenimiento':'maintenance','Jardinería':'maintenance'};
+
+function renderExpenses() {
+  buildPropSelector('exp-prop-selector', selectedExpProp, 'setExpProp');
+  let exps = expenses.filter(e => selectedExpProp==='all' || e.propertyId===selectedExpProp);
+  if(expFilter!=='all') exps = exps.filter(e=>e.frequency===expFilter);
+  exps.sort((a,b)=>b.date?.localeCompare(a.date));
+  const c = document.getElementById('exp-list');
+  if(!exps.length) { c.innerHTML=`<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">No hay gastos registrados</div></div>`; return; }
+  c.innerHTML = exps.map(e => {
+    const prop = properties.find(p=>p.id===e.propertyId);
+    return `<div class="list-item" onclick="showExpDetail('${e.id}')">
+      <div class="li-icon exp">${catIcon[e.category]||'📦'}</div>
+      <div class="li-info">
+        <div class="li-name">${e.category}${e.description?` · ${e.description}`:''}</div>
+        <div class="li-meta">${fmtDate(e.date)}${prop?` · ${prop.name}`:''} <span class="freq-tag ${e.frequency}">${e.frequency}</span></div>
+      </div>
+      <div class="li-amt exp">${fmt(e.amount||0)}</div>
+    </div>`;
+  }).join('');
+}
+
+window.openAddExpense = function() {
+  editingExpId = null;
+  document.getElementById('modal-exp-title').textContent = 'Nuevo gasto';
+  document.getElementById('exp-del-btn').style.display = 'none';
+  buildPropOptions('exp-prop-sel', selectedExpProp==='all'?(properties[0]?.id||''):selectedExpProp);
+  document.getElementById('exp-cat').value = 'Electricidad';
+  document.getElementById('exp-desc').value = '';
+  document.getElementById('exp-amount').value = '';
+  document.getElementById('exp-freq').value = 'mensual';
+  document.getElementById('exp-date').value = todayStr();
+  openModal('modal-exp');
+}
+
+window.showExpDetail = function(id) {
+  const e = expenses.find(x=>x.id===id);
+  if(!e) return;
+  const prop = properties.find(p=>p.id===e.propertyId);
+  document.getElementById('modal-exp-detail-content').innerHTML = `
+  <div class="modal-handle"></div>
+  <div class="detail-hdr exp-hdr">
+    <h2>${catIcon[e.category]||'📦'} ${e.category}</h2>
+    <div class="damt exp">${fmt(e.amount||0)}</div>
+  </div>
+  ${e.description?`<div class="detail-drow"><span class="dk">Descripción</span><span class="dv">${e.description}</span></div>`:''}
+  <div class="detail-drow"><span class="dk">Propiedad</span><span class="dv">${prop?.name||'—'}</span></div>
+  <div class="detail-drow"><span class="dk">Fecha</span><span class="dv">${fmtDate(e.date)}</span></div>
+  <div class="detail-drow"><span class="dk">Frecuencia</span><span class="dv">${e.frequency}</span></div>
+  ${e.createdByName?`<div class="detail-drow"><span class="dk">Agregado por</span><span class="dv" style="color:var(--text3)">${e.createdByName}${e.updatedByName?' · Editado por '+e.updatedByName:''}</span></div>`:''}
+  <br>
+  <button class="btn-save" onclick="editExpense('${id}')">✏️ Editar</button>
+  <button class="btn-danger" onclick="deleteExpenseDirect('${id}')">Eliminar gasto</button>`;
+  openModal('modal-exp-detail');
+}
+
+window.editExpense = function(id) {
+  closeModal('modal-exp-detail');
+  const e = expenses.find(x=>x.id===id);
+  if(!e) return;
+  editingExpId = id;
+  document.getElementById('modal-exp-title').textContent = 'Editar gasto';
+  document.getElementById('exp-del-btn').style.display = 'block';
+  buildPropOptions('exp-prop-sel', e.propertyId);
+  document.getElementById('exp-cat').value = e.category||'Otro';
+  document.getElementById('exp-desc').value = e.description||'';
+  document.getElementById('exp-amount').value = e.amount||'';
+  document.getElementById('exp-freq').value = e.frequency||'mensual';
+  document.getElementById('exp-date').value = e.date||'';
+  setTimeout(() => openModal('modal-exp'), 300);
+}
+
+window.saveExpense = async function() {
+  const propId = document.getElementById('exp-prop-sel').value;
+  const category = document.getElementById('exp-cat').value;
+  const description = document.getElementById('exp-desc').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value)||0;
+  const frequency = document.getElementById('exp-freq').value;
+  const date = document.getElementById('exp-date').value;
+  if(!amount||!date) { showToast('⚠️ Completa monto y fecha'); return; }
+  const btn = document.getElementById('exp-save-btn');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const data = {propertyId:propId,category,description,amount,frequency,date};
+  try {
+    if(editingExpId) {
+      await fsUpdate('expenses', editingExpId, {...data,updatedBy:currentUser.uid,updatedByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      const i = expenses.findIndex(x=>x.id===editingExpId);
+      if(i>=0) expenses[i]={...expenses[i],...data};
+    } else {
+      const expNewDoc = await fsAdd('expenses', {...data,createdBy:currentUser.uid,createdByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      expenses.push({id:expNewDoc.id,...data});
+    }
+    closeModal('modal-exp');
+    renderExpenses();
+    showToast('✓ Gasto guardado');
+  } catch(e) { showToast('Error: '+e.message); }
+  btn.disabled=false; btn.textContent='Guardar gasto';
+}
+
+window.deleteExpense = async function() {
+  if(!editingExpId) return;
+  await deleteExpenseDirect(editingExpId);
+  closeModal('modal-exp');
+}
+
+window.deleteExpenseDirect = async function(id) {
+  if(!confirm('¿Eliminar este gasto?')) return;
+  try {
+    await fsDelete('expenses', id);
+    expenses = expenses.filter(x=>x.id!==id);
+    closeModal('modal-exp-detail');
+    renderExpenses();
+    showToast('✓ Gasto eliminado');
+  } catch(e) { showToast('Error: '+e.message); }
+}
+
+// ── REPORT ──
+window.setRptProp = function(id) {
+  selectedRptProp = id;
+  renderReport();
+}
+
+window.changeRptMonth = function(d) {
+  rptMonth += d;
+  if(rptMonth<0){rptMonth=11;rptYear--;}
+  if(rptMonth>11){rptMonth=0;rptYear++;}
+  renderReport();
+}
+
+function renderReport() {
+  buildPropSelector('rpt-prop-selector', selectedRptProp, 'setRptProp');
+  document.getElementById('rpt-month-lbl').textContent = `${months[rptMonth]} ${rptYear}`;
+  const res = getMonthRes(selectedRptProp, rptMonth, rptYear);
+  const exp = getMonthExp(selectedRptProp, rptMonth, rptYear);
+  const inc = res.reduce((s,r)=>s+parseFloat(r.amount||0),0);
+  const expt = exp.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+  const net = inc - expt;
+  const mx = Math.max(inc,expt,1);
+  const occ = selectedRptProp==='all' ? 0 : getOccDays(selectedRptProp, rptMonth, rptYear);
+  const dim = new Date(rptYear,rptMonth+1,0).getDate();
+  const nights = res.reduce((s,r)=>s+Math.round((new Date(r.checkout+'T12:00:00')-new Date(r.checkin+'T12:00:00'))/86400000),0);
+  const catTotals = {};
+  exp.forEach(e => catTotals[e.category]=(catTotals[e.category]||0)+parseFloat(e.amount||0));
+  const breakdown = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
+
+  document.getElementById('rpt-content').innerHTML = `
+  <div class="card" style="margin-bottom:12px">
+    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;font-weight:600">Resumen del mes</div>
+    <div class="report-row"><span class="rlab">🏠 Total ingresos</span><span class="rval green">${fmt(inc)}</span></div>
+    <div class="report-row"><span class="rlab">💸 Total gastos</span><span class="rval red">${fmt(expt)}</span></div>
+    <div class="report-row"><span class="rlab">💰 Ganancia neta</span><span class="rval ${net>=0?'blue':'red'}">${fmt(net)}</span></div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span>Ingresos</span><span>${Math.round(inc/mx*100)}%</span></div>
+      <div class="bar-track"><div class="bar-fill inc" style="width:${Math.round(inc/mx*100)}%"></div></div>
+      <div class="bar-lbl"><span>Gastos</span><span>${Math.round(expt/mx*100)}%</span></div>
+      <div class="bar-track"><div class="bar-fill exp" style="width:${Math.round(expt/mx*100)}%"></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;font-weight:600">Desglose de gastos</div>
+    ${breakdown.length ? breakdown.map(([cat,amt])=>`<div class="report-row"><span class="rlab">${catIcon[cat]||'📦'} ${cat}</span><span class="rval red">${fmt(amt)}</span></div>`).join('') : '<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">Sin gastos este mes</div>'}
+  </div>
+  ${selectedRptProp!=='all'?`
+  <div class="card">
+    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;font-weight:600">Ocupación</div>
+    <div class="report-row"><span class="rlab">📅 Días ocupados</span><span class="rval blue">${occ}</span></div>
+    <div class="report-row"><span class="rlab">📊 % Ocupación</span><span class="rval blue">${Math.round(occ/dim*100)}%</span></div>
+    <div class="report-row"><span class="rlab">🏠 Reservas</span><span class="rval blue">${res.length}</span></div>
+    <div class="report-row"><span class="rlab">💵 Promedio/noche</span><span class="rval green">${nights>0?fmt(inc/nights):'—'}</span></div>
+  </div>`:''}`;
+}
+
+// ── ADMIN ──
+function renderAdmin() {
+  fsList('users').then(users => {
+    const c = document.getElementById('users-list');
+    if(!users.length) { c.innerHTML=`<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">No hay usuarios</div></div>`; return; }
+    c.innerHTML = users.map(u => `
+    <div class="user-card" style="cursor:pointer" onclick="editUser('${u.id}','${u.name||''}','${u.email||''}','${u.role||'viewer'}')">
+      <div class="user-avatar">${(u.name||u.email||'?').slice(0,2).toUpperCase()}</div>
+      <div class="user-info">
+        <div class="user-name">${u.name||'Sin nombre'}</div>
+        <div class="user-email">${u.email||''}</div>
+      </div>
+      <span class="user-role ${u.role||'viewer'}">${u.role==='admin'?'Admin':'Viewer'}</span>
+    </div>`).join('');
+  });
+}
+
+let editingUserId = null;
+
+window.openAddUser = async function() {
+  editingUserId = null;
+  document.getElementById('modal-user-title').textContent = 'Nuevo usuario';
+  document.getElementById('user-name').value = '';
+  document.getElementById('user-email').value = '';
+  document.getElementById('user-email-grp').style.display = 'block';
+  document.getElementById('user-pass').value = '';
+  document.getElementById('user-pass-label').textContent = 'Contraseña temporal';
+  document.getElementById('user-pass-hint').style.display = 'none';
+  document.getElementById('user-role').value = 'viewer';
+  document.getElementById('user-del-btn').style.display = 'none';
+  document.getElementById('user-save-btn').textContent = 'Crear usuario';
+  openModal('modal-user');
+}
+
+window.editUser = function(id, name, email, role) {
+  editingUserId = id;
+  document.getElementById('modal-user-title').textContent = 'Editar usuario';
+  document.getElementById('user-name').value = name;
+  document.getElementById('user-email').value = email;
+  document.getElementById('user-email-grp').style.display = 'none';
+  document.getElementById('user-pass').value = '';
+  document.getElementById('user-pass-label').textContent = 'Nueva contraseña';
+  document.getElementById('user-pass-hint').style.display = 'block';
+  document.getElementById('user-role').value = role;
+  document.getElementById('user-del-btn').style.display = editingUserId !== currentUser.uid ? 'block' : 'none';
+  document.getElementById('user-save-btn').textContent = 'Guardar cambios';
+  openModal('modal-user');
+}
+
+window.deleteUser = async function() {
+  if(!editingUserId) return;
+  if(editingUserId === currentUser.uid) { showToast('⚠️ No puedes eliminarte a ti mismo'); return; }
+  if(!confirm('¿Eliminar este usuario?')) return;
+  try {
+    await fsDelete('users', editingUserId);
+    closeModal('modal-user');
+    renderAdmin();
+    showToast('✓ Usuario eliminado');
+  } catch(e) { showToast('Error: '+e.message); }
+}
+
+window.saveUser = async function() {
+  const name = document.getElementById('user-name').value.trim();
+  const email = document.getElementById('user-email').value.trim();
+  const pass = document.getElementById('user-pass').value;
+  const role = document.getElementById('user-role').value;
+  const btn = document.getElementById('user-save-btn');
+  btn.disabled=true; btn.textContent='Guardando...';
+
+  try {
+    if(editingUserId) {
+      // EDIT MODE - update name and role in Firestore
+      await fsUpdate('users', editingUserId, {name, role});
+      // If password provided, update it
+      if(pass && pass.length >= 6) {
+        // Can only update password of currently logged in user
+        if(editingUserId === currentUser.uid) {
+          await fbUpdatePassword(currentUser, pass);
+          showToast('✓ Contraseña actualizada');
+        } else {
+          showToast('✓ Perfil actualizado (contraseña solo se puede cambiar por el propio usuario)');
+        }
+      }
+      closeModal('modal-user');
+      renderAdmin();
+      // Update header initials if editing own profile
+      if(editingUserId === currentUser.uid) {
+        userProfile.name = name;
+        userProfile.role = role;
+        document.getElementById('avatar-initials').textContent = name.slice(0,2).toUpperCase();
+      }
+      showToast('✓ Usuario actualizado');
+    } else {
+      // CREATE MODE
+      if(!email||!pass) { showToast('⚠️ Correo y contraseña requeridos'); btn.disabled=false; btn.textContent='Crear usuario'; return; }
+      if(pass.length<6) { showToast('⚠️ Contraseña mínimo 6 caracteres'); btn.disabled=false; btn.textContent='Crear usuario'; return; }
+      const secondApp = initializeApp(firebaseConfig, 'secondary-'+Date.now());
+      const secondAuth = getAuth(secondApp);
+      const cred = await createUserWithEmailAndPassword(secondAuth, email, pass);
+      await fsSet('users', cred.user.uid, {name,email,role});
+      await signOut(secondAuth);
+      closeModal('modal-user');
+      renderAdmin();
+      showToast('✓ Usuario creado');
+    }
+  } catch(e) {
+    const msgs = {'auth/email-already-in-use':'Este correo ya existe','auth/invalid-email':'Correo inválido','auth/weak-password':'Contraseña muy débil','auth/requires-recent-login':'Cierra sesión y vuelve a entrar para cambiar tu contraseña'};
+    showToast(msgs[e.code]||'Error: '+e.message);
+  }
+  btn.disabled=false; btn.textContent = editingUserId ? 'Guardar cambios' : 'Crear usuario';
+}
+
+// ── MODALS ──
+window.openModal = function(id) {
+  document.getElementById(id).classList.add('open');
+}
+window.closeModal = function(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if(e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ── PROVIDERS STATE ──
+let providers = [];
+let visits = [];
+let payments = [];
+let selectedSvcProp = 'all';
+let svcMonth = new Date().getMonth();
+let svcYear = new Date().getFullYear();
+let editingProviderId = null;
+let editingVisitId = null;
+let currentPaymentProviderId = null;
+
+const catIconSvc = {'Limpieza':'🧹','Piscina':'🏊','Jardín':'🌿','Mantenimiento':'🔧','Seguridad':'🛡️','Otro':'📦'};
+const freqLabel = {'semanal':'Semanal','quincenal':'Quincenal','mensual':'Mensual','variable':'Variable'};
+
+
+
+
+
+window.changeSvcMonth = function(d) {
+  svcMonth += d;
+  if(svcMonth<0){svcMonth=11;svcYear--;}
+  if(svcMonth>11){svcMonth=0;svcYear++;}
+  renderProviders();
+}
+
+window.setSvcProp = function(id) {
+  selectedSvcProp = id;
+  renderProviders();
+}
+
+function renderProviders() {
+  buildPropSelector('svc-prop-selector', selectedSvcProp, 'setSvcProp');
+  document.getElementById('svc-month-lbl').textContent = months[svcMonth] + ' ' + svcYear;
+
+  const c = document.getElementById('providers-list');
+  let filteredProviders = providers.filter(p => selectedSvcProp==='all' || p.propertyId===selectedSvcProp);
+
+  if(!filteredProviders.length) {
+    c.innerHTML = '<div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">No hay proveedores registrados.<br>Toca + para agregar uno.</div></div>';
+    return;
+  }
+
+  c.innerHTML = filteredProviders.map(p => {
+    const pVisits = getMonthVisits(p.id, svcMonth, svcYear);
+    const totalVisits = pVisits.length;
+    const totalAmount = pVisits.reduce((s,v)=>s+parseFloat(v.amount||p.pricePerVisit||0),0);
+    const pay = payments.find(py=>py.providerId===p.id && py.month===svcMonth && py.year===svcYear);
+    const isPaid = !!pay;
+    const prop = properties.find(pr=>pr.id===p.propertyId);
+
+    return '<div class="svc-card" onclick="showProviderDetail(\''+p.id+'\')">'+
+      '<div class="svc-header">'+
+        '<div class="svc-icon">'+(catIconSvc[p.category]||'📦')+'</div>'+
+        '<div style="flex:1">'+
+          '<div class="svc-name">'+p.name+'</div>'+
+          '<div class="svc-meta">'+(p.category||'')+(prop?' · '+prop.name:'')+(p.phone?' · '+p.phone:'')+'</div>'+
+        '</div>'+
+        '<span class="status-badge '+(isPaid?'paid':'pending')+'">'+(isPaid?'✓ Pagado':'Pendiente')+'</span>'+
+      '</div>'+
+      '<div class="svc-stats">'+
+        '<div class="svc-stat"><div class="sv">'+totalVisits+'</div><div class="sl">Visitas</div></div>'+
+        '<div class="svc-stat"><div class="sv">'+(p.pricePerVisit?fmt(p.pricePerVisit):'-')+'</div><div class="sl">Por visita</div></div>'+
+        '<div class="svc-stat"><div class="sv '+(isPaid?'paid':'pending')+'">'+fmt(isPaid?(pay.amount||0):totalAmount)+'</div><div class="sl">'+(isPaid?'Pagado':'A pagar')+'</div></div>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px">'+
+        '<div class="btn-add" style="flex:1;justify-content:center;font-size:11px" onclick="event.stopPropagation();openAddVisit(\''+p.id+'\')">＋ Visita</div>'+
+        (!isPaid?'<div class="btn-add" style="flex:1;justify-content:center;font-size:11px;background:var(--greenDim);border-color:rgba(74,222,128,0.25);color:var(--green)" onclick="event.stopPropagation();openPayment(\''+p.id+'\','+totalAmount+')">💳 Pagar</div>':'<div style="flex:1;text-align:center;font-size:11px;color:var(--text3);padding:8px">'+pay.method+' · '+fmtDate(pay.payDate)+'</div>')+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function getMonthVisits(providerId, m, y) {
+  return visits.filter(v => {
+    if(v.providerId !== providerId) return false;
+    const d = new Date(v.date+'T12:00:00');
+    return d.getMonth()===m && d.getFullYear()===y;
+  });
+}
+
+window.showProviderDetail = function(id) {
+  const p = providers.find(x=>x.id===id);
+  if(!p) return;
+  const prop = properties.find(pr=>pr.id===p.propertyId);
+  const allVisits = visits.filter(v=>v.providerId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const monthVisits = getMonthVisits(id, svcMonth, svcYear);
+  const totalMonth = monthVisits.reduce((s,v)=>s+parseFloat(v.amount||p.pricePerVisit||0),0);
+  const pay = payments.find(py=>py.providerId===id && py.month===svcMonth && py.year===svcYear);
+
+  const today = todayStr();
+  const thisMonth = new Date().getMonth();
+  const thisYear = new Date().getFullYear();
+
+  let visitsHtml = allVisits.slice(0,20).map(v => {
+    // Check if this visit's month has a payment
+    const vDate = new Date(v.date+'T12:00:00');
+    const vMonth = vDate.getMonth();
+    const vYear = vDate.getFullYear();
+    const vPay = payments.find(py => py.providerId===p.id && py.month===vMonth && py.year===vYear);
+    const isPaid = !!vPay;
+    const isThisMonth = vMonth===thisMonth && vYear===thisYear;
+    const isToday = v.date === today;
+
+    let statusColor = isPaid ? 'var(--green)' : 'var(--red)';
+    let statusLabel = isPaid ? '✓ Pagado' : 'Pendiente';
+    if(isPaid && isToday) { statusColor = 'var(--green)'; statusLabel = '✓ Pagado hoy'; }
+    else if(isPaid && !isThisMonth) { statusColor = 'var(--text3)'; statusLabel = '✓ Mes anterior'; }
+
+    return '<div class="visit-item" onclick="showVisitDetail(\''+v.id+'\')" style="border-left:3px solid '+statusColor+'">'+
+      '<div style="width:8px;height:8px;border-radius:50%;background:'+statusColor+';flex-shrink:0"></div>'+
+      '<div class="li-info">'+
+        '<div class="li-name">'+(v.worker||'Visita')+
+          '<span style="font-size:9px;padding:2px 7px;border-radius:99px;background:'+(isPaid?'rgba(74,222,128,0.12)':'rgba(248,113,113,0.12)')+';color:'+statusColor+';font-weight:700;margin-left:6px">'+statusLabel+'</span>'+
+        '</div>'+
+        '<div class="li-meta">'+fmtDate(v.date)+(v.work?' · '+v.work:'')+'</div>'+
+      '</div>'+
+      '<div class="li-amt" style="color:'+statusColor+'">'+fmt(v.amount||p.pricePerVisit||0)+'</div>'+
+    '</div>';
+  }).join('');
+
+  document.getElementById('modal-provider-detail-content').innerHTML =
+    '<div class="modal-handle"></div>'+
+    '<div class="detail-hdr" style="background:var(--goldDim);border-color:rgba(251,191,36,0.15)">'+
+      '<h2>'+(catIconSvc[p.category]||'📦')+' '+p.name+'</h2>'+
+      '<div style="font-size:13px;color:var(--text2);margin-top:4px">'+(p.category||'')+(prop?' · '+prop.name:'')+'</div>'+
+    '</div>'+
+    '<div class="detail-drow"><span class="dk">Frecuencia</span><span class="dv">'+(freqLabel[p.frequency]||p.frequency||'-')+'</span></div>'+
+    '<div class="detail-drow"><span class="dk">Precio por visita</span><span class="dv">'+(p.pricePerVisit?fmt(p.pricePerVisit):'-')+'</span></div>'+
+    (p.phone?'<div class="detail-drow"><span class="dk">Teléfono</span><span class="dv">'+p.phone+'</span></div>':'')+
+    '<div class="detail-drow"><span class="dk">Visitas este mes</span><span class="dv">'+monthVisits.length+'</span></div>'+
+    '<div class="detail-drow"><span class="dk">Total este mes</span><span class="dv" style="color:var(--gold)">'+fmt(totalMonth)+'</span></div>'+
+    (p.createdByName?'<div class="detail-drow"><span class="dk">Agregado por</span><span class="dv" style="color:var(--text3)">'+p.createdByName+(p.updatedByName?' · Editado por '+p.updatedByName:'')+'</span></div>':'')+
+    (pay?'<div class="detail-drow"><span class="dk">Estado</span><span class="dv"><span class="status-badge paid">✓ Pagado</span></span></div>'+
+         '<div class="detail-drow"><span class="dk">Método</span><span class="dv">'+pay.method+'</span></div>'+
+         (pay.ref?'<div class="detail-drow"><span class="dk">N° Transacción</span><span class="dv">'+pay.ref+'</span></div>':'')+
+         (pay.payNotes?'<div class="detail-drow"><span class="dk">Notas pago</span><span class="dv">'+pay.payNotes+'</span></div>':'')
+    :'<div class="detail-drow"><span class="dk">Estado</span><span class="dv"><span class="status-badge pending">Pendiente</span></span></div>')+
+    '<br>'+
+    '<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">Visitas registradas</div>'+
+    (visitsHtml||'<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">Sin visitas este mes</div>')+
+    '<br>'+
+    '<button class="btn-save" onclick="editProvider(\''+id+'\')">✏️ Editar proveedor</button>'+
+    (!pay?'<button class="btn-save" style="margin-top:8px;background:var(--goldDim);color:var(--gold);border:1px solid rgba(251,191,36,0.3)" onclick="closeModal(\'modal-provider-detail\');openPayment(\''+id+'\','+totalMonth+')">💳 Registrar pago</button>':'')+
+    '<button class="btn-add" style="width:100%;justify-content:center;margin-top:8px" onclick="closeModal(\'modal-provider-detail\');openAddVisit(\''+id+'\')">＋ Agregar visita</button>';
+
+  openModal('modal-provider-detail');
+}
+
+window.showVisitDetail = function(id) {
+  const v = visits.find(x=>x.id===id);
+  if(!v) return;
+  const p = providers.find(x=>x.id===v.providerId);
+  document.getElementById('modal-visit-detail-content').innerHTML =
+    '<div class="modal-handle"></div>'+
+    '<div class="detail-hdr">'+
+      '<h2>🗓️ '+(v.worker||'Visita')+'</h2>'+
+      '<div class="damt inc">'+fmt(v.amount||p?.pricePerVisit||0)+'</div>'+
+    '</div>'+
+    '<div class="detail-drow"><span class="dk">Proveedor</span><span class="dv">'+(p?.name||'-')+'</span></div>'+
+    '<div class="detail-drow"><span class="dk">Fecha</span><span class="dv">'+fmtDate(v.date)+'</span></div>'+
+    (v.worker?'<div class="detail-drow"><span class="dk">Quién vino</span><span class="dv">'+v.worker+'</span></div>':'')+
+    (v.work?'<div class="detail-drow"><span class="dk">Trabajo</span><span class="dv">'+v.work+'</span></div>':'')+
+    (v.notes?'<div class="detail-drow"><span class="dk">Notas</span><span class="dv">'+v.notes+'</span></div>':'')+
+    '<br>'+
+    '<button class="btn-save" onclick="editVisit(\''+id+'\')">✏️ Editar</button>'+
+    '<button class="btn-danger" onclick="deleteVisitDirect(\''+id+'\')">Eliminar visita</button>';
+  openModal('modal-visit-detail');
+}
+
+// ── OPEN/SAVE PROVIDER ──
+window.openAddProvider = function() {
+  editingProviderId = null;
+  document.getElementById('modal-provider-title').textContent = 'Nuevo proveedor';
+  document.getElementById('provider-del-btn').style.display = 'none';
+  buildPropOptions('svc-prop-sel', selectedSvcProp==='all'?(properties[0]?.id||''):selectedSvcProp);
+  document.getElementById('svc-name').value = '';
+  document.getElementById('svc-cat').value = 'Limpieza';
+  document.getElementById('svc-price').value = '';
+  document.getElementById('svc-freq').value = 'semanal';
+  document.getElementById('svc-phone').value = '';
+  document.getElementById('svc-notes').value = '';
+  openModal('modal-provider');
+}
+
+window.editProvider = function(id) {
+  closeModal('modal-provider-detail');
+  const p = providers.find(x=>x.id===id);
+  if(!p) return;
+  editingProviderId = id;
+  document.getElementById('modal-provider-title').textContent = 'Editar proveedor';
+  document.getElementById('provider-del-btn').style.display = 'block';
+  buildPropOptions('svc-prop-sel', p.propertyId);
+  document.getElementById('svc-name').value = p.name||'';
+  document.getElementById('svc-cat').value = p.category||'Limpieza';
+  document.getElementById('svc-price').value = p.pricePerVisit||'';
+  document.getElementById('svc-freq').value = p.frequency||'semanal';
+  document.getElementById('svc-phone').value = p.phone||'';
+  document.getElementById('svc-notes').value = p.notes||'';
+  setTimeout(()=>openModal('modal-provider'),300);
+}
+
+window.saveProvider = async function() {
+  const propId = document.getElementById('svc-prop-sel').value;
+  const name = document.getElementById('svc-name').value.trim();
+  const category = document.getElementById('svc-cat').value;
+  const pricePerVisit = parseFloat(document.getElementById('svc-price').value)||0;
+  const frequency = document.getElementById('svc-freq').value;
+  const phone = document.getElementById('svc-phone').value.trim();
+  const notes = document.getElementById('svc-notes').value.trim();
+  if(!name) { showToast('⚠️ El nombre es requerido'); return; }
+  const btn = document.getElementById('provider-save-btn');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const data = {propertyId:propId,name,category,pricePerVisit,frequency,phone,notes};
+  try {
+    if(editingProviderId) {
+      await fsUpdate('providers', editingProviderId, {...data,updatedBy:currentUser.uid,updatedByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      const i=providers.findIndex(x=>x.id===editingProviderId);
+      if(i>=0) providers[i]={...providers[i],...data};
+    } else {
+      const newDoc = await fsAdd('providers',{...data,createdBy:currentUser.uid,createdByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      providers.push({id:newDoc.id,...data});
+    }
+    closeModal('modal-provider');
+    renderProviders();
+    showToast('✓ Proveedor guardado');
+  } catch(e){ showToast('Error: '+e.message); }
+  btn.disabled=false; btn.textContent='Guardar proveedor';
+}
+
+window.deleteProvider = async function() {
+  if(!confirm('¿Eliminar este proveedor y sus visitas?')) return;
+  try {
+    await fsDelete('providers', editingProviderId);
+    providers=providers.filter(x=>x.id!==editingProviderId);
+    const vDel=visits.filter(v=>v.providerId===editingProviderId);
+    for(const v of vDel) await fsDelete('visits', v.id);
+    visits=visits.filter(v=>v.providerId!==editingProviderId);
+    payments=payments.filter(p=>p.providerId!==editingProviderId);
+    closeModal('modal-provider');
+    renderProviders();
+    showToast('✓ Proveedor eliminado');
+  } catch(e){ showToast('Error: '+e.message); }
+}
+
+// ── VISITS ──
+window.openAddVisit = function(providerId) {
+  editingVisitId = null;
+  editingProviderId = providerId;
+  const p = providers.find(x=>x.id===providerId);
+  document.getElementById('modal-visit-title').textContent = 'Visita · '+(p?.name||'');
+  document.getElementById('visit-del-btn').style.display = 'none';
+  document.getElementById('visit-date').value = todayStr();
+  document.getElementById('visit-worker').value = '';
+  document.getElementById('visit-work').value = '';
+  document.getElementById('visit-amount').value = p?.pricePerVisit||'';
+  document.getElementById('visit-notes').value = '';
+  openModal('modal-visit');
+}
+
+window.editVisit = function(id) {
+  closeModal('modal-visit-detail');
+  const v = visits.find(x=>x.id===id);
+  if(!v) return;
+  editingVisitId = id;
+  editingProviderId = v.providerId;
+  const p = providers.find(x=>x.id===v.providerId);
+  document.getElementById('modal-visit-title').textContent = 'Editar visita · '+(p?.name||'');
+  document.getElementById('visit-del-btn').style.display = 'block';
+  document.getElementById('visit-date').value = v.date||'';
+  document.getElementById('visit-worker').value = v.worker||'';
+  document.getElementById('visit-work').value = v.work||'';
+  document.getElementById('visit-amount').value = v.amount||'';
+  document.getElementById('visit-notes').value = v.notes||'';
+  setTimeout(()=>openModal('modal-visit'),300);
+}
+
+window.saveVisit = async function() {
+  const date = document.getElementById('visit-date').value;
+  const worker = document.getElementById('visit-worker').value.trim();
+  const work = document.getElementById('visit-work').value.trim();
+  const amount = parseFloat(document.getElementById('visit-amount').value)||0;
+  const notes = document.getElementById('visit-notes').value.trim();
+  if(!date) { showToast('⚠️ La fecha es requerida'); return; }
+  const btn = document.getElementById('visit-save-btn');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const data = {providerId:editingProviderId,date,worker,work,amount,notes};
+  try {
+    if(editingVisitId) {
+      await fsUpdate('visits', editingVisitId, {...data,updatedBy:currentUser.uid,updatedByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      const i=visits.findIndex(x=>x.id===editingVisitId);
+      if(i>=0) visits[i]={...visits[i],...data};
+    } else {
+      const newDoc = await fsAdd('visits',{...data,createdBy:currentUser.uid,createdByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+      visits.push({id:newDoc.id,...data});
+    }
+    closeModal('modal-visit');
+    renderProviders();
+    showToast('✓ Visita registrada');
+  } catch(e){ showToast('Error: '+e.message); }
+  btn.disabled=false; btn.textContent='Guardar visita';
+}
+
+window.deleteVisit = async function() {
+  if(editingVisitId) await deleteVisitDirect(editingVisitId);
+  closeModal('modal-visit');
+}
+window.deleteVisitDirect = async function(id) {
+  if(!confirm('¿Eliminar esta visita?')) return;
+  try {
+    await fsDelete('visits', id);
+    visits=visits.filter(x=>x.id!==id);
+    closeModal('modal-visit-detail');
+    renderProviders();
+    showToast('✓ Visita eliminada');
+  } catch(e){ showToast('Error: '+e.message); }
+}
+
+// ── PAYMENTS ──
+window.openPayment = function(providerId, suggestedAmount, targetMonth, targetYear) {
+  currentPaymentProviderId = providerId;
+  const payMonth = targetMonth !== undefined ? targetMonth : svcMonth;
+  const payYear = targetYear !== undefined ? targetYear : svcYear;
+  document.getElementById('pay-month-sel').value = String(payMonth);
+  document.getElementById('pay-year-sel').value = String(payYear);
+  document.getElementById('pay-method').value = 'SINPE';
+  document.getElementById('pay-amount').value = suggestedAmount||'';
+  document.getElementById('pay-ref').value = '';
+  document.getElementById('pay-date').value = todayStr();
+  document.getElementById('pay-notes').value = '';
+  openModal('modal-payment');
+}
+
+window.savePayment = async function() {
+  const method = document.getElementById('pay-method').value;
+  const amount = parseFloat(document.getElementById('pay-amount').value)||0;
+  const ref = document.getElementById('pay-ref').value.trim();
+  const payDate = document.getElementById('pay-date').value;
+  const payNotes = document.getElementById('pay-notes').value.trim();
+  if(!payDate) { showToast('⚠️ La fecha es requerida'); return; }
+  const btn = document.getElementById('payment-save-btn');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const payMonthSel = parseInt(document.getElementById('pay-month-sel').value);
+  const payYearSel = parseInt(document.getElementById('pay-year-sel').value);
+  const data = {providerId:currentPaymentProviderId,month:payMonthSel,year:payYearSel,method,amount,ref,payDate,payNotes};
+  try {
+    const newDoc = await fsAdd('payments',{...data,createdBy:currentUser.uid,createdByName:window._getCurrentUserName?window._getCurrentUserName():"Desconocido"});
+    payments.push({id:newDoc.id,...data});
+    closeModal('modal-payment');
+    renderProviders();
+    showToast('✓ Pago registrado');
+  } catch(e){ showToast('Error: '+e.message); }
+  btn.disabled=false; btn.textContent='Confirmar pago';
+}
+
+
+
+// ── RESERVATION COLORS ──
+const RES_COLORS = [
+  'rgba(74,222,128,0.85)',   // green
+  'rgba(96,165,250,0.85)',   // blue
+  'rgba(251,191,36,0.85)',   // gold
+  'rgba(244,114,182,0.85)',  // pink
+  'rgba(167,139,250,0.85)',  // purple
+  'rgba(251,146,60,0.85)',   // orange
+  'rgba(34,211,238,0.85)',   // cyan
+  'rgba(163,230,53,0.85)',   // lime
+];
+const RES_COLORS_DIM = [
+  'rgba(74,222,128,0.15)',
+  'rgba(96,165,250,0.15)',
+  'rgba(251,191,36,0.15)',
+  'rgba(244,114,182,0.15)',
+  'rgba(167,139,250,0.15)',
+  'rgba(251,146,60,0.15)',
+  'rgba(34,211,238,0.15)',
+  'rgba(163,230,53,0.15)',
+];
+const RES_BORDERS = [
+  'rgba(74,222,128,0.5)',
+  'rgba(96,165,250,0.5)',
+  'rgba(251,191,36,0.5)',
+  'rgba(244,114,182,0.5)',
+  'rgba(167,139,250,0.5)',
+  'rgba(251,146,60,0.5)',
+  'rgba(34,211,238,0.5)',
+  'rgba(163,230,53,0.5)',
+];
+const RES_TEXT = ['#0A0F0D','#0A0F0D','#0A0F0D','#0A0F0D','#0A0F0D','#0A0F0D','#0A0F0D','#0A0F0D'];
+
+function getInitials(name) {
+  if(!name) return '?';
+  const parts = name.trim().split(' ').filter(Boolean);
+  if(parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return parts[0].slice(0,2).toUpperCase();
+}
+
+function buildColorCalendar(filteredReservations, month, year, onDayClick) {
+  // Assign color index to each reservation
+  const resColorMap = {};
+  filteredReservations.forEach((r, i) => {
+    resColorMap[r.id] = i % RES_COLORS.length;
+  });
+
+  // Build day map: day -> {res, colorIdx}
+  const dayMap = {};
+  filteredReservations.forEach(r => {
+    let cur = new Date(r.checkin + 'T12:00:00');
+    const end = new Date(r.checkout + 'T12:00:00');
+    const colorIdx = resColorMap[r.id];
+    while(cur <= end) {
+      if(cur.getMonth() === month && cur.getFullYear() === year) {
+        const d = cur.getDate();
+        if(!dayMap[d]) dayMap[d] = [];
+        dayMap[d].push({res: r, colorIdx, isCheckin: cur.getTime() === new Date(r.checkin+'T12:00:00').getTime(), isCheckout: cur.getTime() === end.getTime()});
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+  });
+
+  const fd = new Date(year, month, 1).getDay();
+  const dim = new Date(year, month+1, 0).getDate();
+  const ts = todayStr();
+  let calHtml = '';
+
+  for(let i = 0; i < fd; i++) calHtml += '<div class="cal-day empty"></div>';
+
+  for(let d = 1; d <= dim; d++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = ds === ts;
+    const dayData = dayMap[d];
+
+    if(dayData && dayData.length > 0) {
+      const {res, colorIdx, isCheckin, isCheckout} = dayData[0];
+      const initials = getInitials(res.guest);
+      const bgColor = isCheckin || isCheckout ? RES_COLORS[colorIdx] : RES_COLORS_DIM[colorIdx];
+      const borderColor = RES_BORDERS[colorIdx];
+      const textColor = isCheckin || isCheckout ? '#0A0F0D' : RES_COLORS[colorIdx].replace('0.85','1');
+      let borderRadius = '0';
+      if(isCheckin && isCheckout) borderRadius = '8px';
+      else if(isCheckin) borderRadius = '8px 0 0 8px';
+      else if(isCheckout) borderRadius = '0 8px 8px 0';
+
+      calHtml += `<div class="cal-day" style="background:${bgColor};border:1px solid ${borderColor};color:${textColor};border-radius:${borderRadius};font-weight:600" data-date="${ds}" data-day="${d}" onclick="${onDayClick}(${d},'${ds}')">
+        ${d}
+        <div class="res-initials">${initials}</div>
+      </div>`;
+    } else {
+      let cls = 'cal-day';
+      if(isToday) cls += ' today';
+      calHtml += `<div class="${cls}" data-date="${ds}" data-day="${d}" onclick="${onDayClick}(${d},'${ds}')">${d}</div>`;
+    }
+  }
+
+  // Build legend - only reservations active this month
+  const activeThisMonth = filteredReservations.filter(r => {
+    const ci = new Date(r.checkin+'T12:00:00');
+    const co = new Date(r.checkout+'T12:00:00');
+    return ci <= new Date(year, month+1, 0) && co >= new Date(year, month, 1);
+  });
+  const legendHtml = activeThisMonth.length > 0 ? `
+  <div class="cal-legend">
+    ${activeThisMonth.map(r => {
+      const colorIdx = filteredReservations.indexOf(r) % RES_COLORS.length;
+      return `<div class="cal-legend-item">
+        <div class="cal-legend-dot" style="background:${RES_COLORS[colorIdx]}"></div>
+        <span>${getInitials(r.guest)} ${r.guest.split(' ')[0]}</span>
+      </div>`;
+    }).join('')}
+  </div>` : '';
+
+  return {calHtml, legendHtml, dayMap, dim};
+}
+
+// ── ADVANCES (Adelantos) ──
+let currentAdvances = [];
+
+window.addAdvanceRow = function(date='', amount='') {
+  const id = 'adv-' + Date.now();
+  currentAdvances.push({id, date, amount});
+  renderAdvanceRows();
+}
+
+function renderAdvanceRows() {
+  const c = document.getElementById('advances-container');
+  if(!c) return;
+  c.innerHTML = currentAdvances.map((adv,i) =>
+    `<div class="advance-row">
+      <input class="form-inp" type="date" value="${adv.date}" onchange="updateAdvance(${i},'date',this.value)" style="flex:1">
+      <input class="form-inp" type="number" placeholder="Monto" value="${adv.amount}" onchange="updateAdvance(${i},'amount',this.value)" style="flex:1">
+      <button class="advance-del" onclick="removeAdvance(${i})">×</button>
+    </div>`
+  ).join('');
+  updateAdvanceTotals();
+}
+
+window.updateAdvance = function(i, field, val) {
+  currentAdvances[i][field] = val;
+  updateAdvanceTotals();
+}
+
+window.removeAdvance = function(i) {
+  currentAdvances.splice(i,1);
+  renderAdvanceRows();
+}
+
+function updateAdvanceTotals() {
+  const totalAdv = currentAdvances.reduce((s,a) => s + (parseFloat(a.amount)||0), 0);
+  const totalRes = parseFloat(document.getElementById('res-amount')?.value||0);
+  const balance = totalRes - totalAdv;
+  const tEl = document.getElementById('advances-total');
+  const bEl = document.getElementById('advances-balance');
+  if(tEl) tEl.textContent = fmt(totalAdv);
+  if(bEl) {
+    bEl.textContent = fmt(Math.max(0, balance));
+    bEl.style.color = balance <= 0 ? 'var(--green)' : 'var(--red)';
+  }
+}
+
+// Update totals when amount changes
+document.addEventListener('input', e => {
+  if(e.target.id === 'res-amount') updateAdvanceTotals();
+});
+
+// ── AIRBNB SYNC ──
+window.openAirbnbSync = function() {
+  buildPropOptions('sync-prop-sel', selectedResProp==='all'?(properties[0]?.id||''):selectedResProp);
+  document.getElementById('sync-ical-url').value = '';
+  document.getElementById('sync-result').textContent = '';
+  openModal('modal-airbnb');
+}
+
+window.syncAirbnb = async function() {
+  const propId = document.getElementById('sync-prop-sel').value;
+  const url = document.getElementById('sync-ical-url').value.trim();
+  const result = document.getElementById('sync-result');
+  const btn = document.getElementById('sync-btn');
+  if(!url) { showToast('⚠️ Pega el link iCal'); return; }
+  btn.disabled = true; btn.textContent = 'Importando...';
+  result.textContent = 'Conectando con Airbnb...';
+  result.style.color = 'var(--gold)';
+  try {
+    // Use a CORS proxy to fetch the iCal
+    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+    const resp = await fetch(proxyUrl);
+    if(!resp.ok) throw new Error('No se pudo conectar');
+    const icalText = await resp.text();
+    const events = parseIcal(icalText);
+    let imported = 0, skipped = 0;
+    for(const ev of events) {
+      if(!ev.start || !ev.end || !ev.summary) continue;
+      // Dedup: check by iCal UID first (most reliable), then fall back to same property+dates
+      const exists = reservations.some(r =>
+        r.propertyId === propId && (
+          (ev.uid && r.icalUid && r.icalUid === ev.uid) ||
+          (r.checkin === ev.start && r.checkout === ev.end)
+        )
+      );
+      if(exists) { skipped++; continue; }
+      const data = {
+        propertyId: propId,
+        guest: ev.summary.replace(/^(BLOCKED|Airbnb|Reserved)\s*/i,'').trim() || 'Airbnb',
+        checkin: ev.start,
+        checkout: ev.end,
+        amount: 0,
+        platform: 'Airbnb',
+        guests: 1,
+        notes: ev.description || '',
+        source: 'airbnb',
+        icalUid: ev.uid || '',
+        createdBy: currentUser.uid,
+        createdAt: new Date().toISOString()
+      };
+      const newDoc = await fsAdd('reservations', data);
+      reservations.push({id:newDoc.id,...data});
+      imported++;
+    }
+    result.textContent = `✓ ${imported} reservas importadas${skipped?' ('+skipped+' ya existían)':''}`;
+    result.style.color = 'var(--green)';
+    if(imported > 0) renderReservations();
+  } catch(e) {
+    result.textContent = '⚠️ Error: ' + e.message;
+    result.style.color = 'var(--red)';
+  }
+  btn.disabled = false; btn.textContent = 'Importar reservas';
+}
+
+function parseIcal(text) {
+  const events = [];
+  // Unfold lines (iCal continuation lines start with space/tab)
+  const unfolded = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\n[ \t]/g,'');
+  const lines = unfolded.split('\n');
+  let current = null;
+  for(let line of lines) {
+    if(line.startsWith('BEGIN:VEVENT')) { current = {}; }
+    else if(line.startsWith('END:VEVENT') && current) { events.push(current); current = null; }
+    else if(current) {
+      // Handle DTSTART with or without VALUE=DATE or TZID parameter
+      if(line.match(/^DTSTART/)) {
+        const val = line.includes(':') ? line.split(':').slice(1).join(':').trim() : '';
+        if(val) current.start = formatIcalDate(val);
+      }
+      else if(line.match(/^DTEND/)) {
+        const val = line.includes(':') ? line.split(':').slice(1).join(':').trim() : '';
+        if(val) current.end = formatIcalDate(val);
+      }
+      else if(line.startsWith('SUMMARY')) current.summary = line.split(':').slice(1).join(':').trim();
+      else if(line.startsWith('DESCRIPTION')) current.description = line.split(':').slice(1).join(':').trim();
+      else if(line.startsWith('UID')) current.uid = line.split(':').slice(1).join(':').trim();
+    }
+  }
+  return events;
+}
+
+function formatIcalDate(val) {
+  // Format: 20240115 or 20240115T120000Z
+  const d = val.replace(/T.*/,'').trim();
+  if(d.length === 8) {
+    return d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6,8);
+  }
+  return '';
+}
+
+// Auto set checkout = checkin + 1 day
+document.getElementById('res-checkin').addEventListener('change', function() {
+  const ci = this.value;
+  if(ci) {
+    const d = new Date(ci + 'T12:00:00');
+    d.setDate(d.getDate() + 1);
+    const nextDay = d.toISOString().split('T')[0];
+    const coEl = document.getElementById('res-checkout');
+    if(!coEl.value || coEl.value <= ci) coEl.value = nextDay;
+  }
+});
+
+// ── GANANCIAS ──
+let ganMonth = new Date().getMonth();
+let ganYear = new Date().getFullYear();
+let ganPropFilter = 'all';
+
+window.changeGanMonth = function(dir) {
+  ganMonth += dir;
+  if(ganMonth < 0) { ganMonth = 11; ganYear--; }
+  if(ganMonth > 11) { ganMonth = 0; ganYear++; }
+  renderGanancias();
+};
+
+function renderGanancias() {
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('gan-month-lbl').textContent = `${monthNames[ganMonth]} ${ganYear}`;
+
+  // Prop selector
+  const sel = document.getElementById('gan-prop-selector');
+  sel.innerHTML = '';
+  const allPill = document.createElement('div');
+  allPill.className = 'filter-pill' + (ganPropFilter === 'all' ? ' active' : '');
+  allPill.textContent = 'Todas';
+  allPill.onclick = () => { ganPropFilter = 'all'; renderGanancias(); };
+  sel.appendChild(allPill);
+  properties.forEach(p => {
+    const pill = document.createElement('div');
+    pill.className = 'filter-pill' + (ganPropFilter === p.id ? ' active' : '');
+    pill.textContent = p.name;
+    pill.onclick = () => { ganPropFilter = p.id; renderGanancias(); };
+    sel.appendChild(pill);
+  });
+
+  const filteredProps = ganPropFilter === 'all' ? properties : properties.filter(p => p.id === ganPropFilter);
+
+  // Filter reservations: use monto for the selected month/year
+  const monthRes = reservations.filter(r => {
+    if(ganPropFilter !== 'all' && r.propertyId !== ganPropFilter) return false;
+    const ci = new Date(r.checkin + 'T12:00:00');
+    return ci.getMonth() === ganMonth && ci.getFullYear() === ganYear;
+  });
+
+  const monthExp = expenses.filter(e => {
+    if(ganPropFilter !== 'all' && e.propertyId !== ganPropFilter) return false;
+    const d = new Date(e.date + 'T12:00:00');
+    return d.getMonth() === ganMonth && d.getFullYear() === ganYear;
+  });
+
+  // Visitas de servicios del mes (costo por visita o pricePerVisit del proveedor)
+  const monthVisits = visits.filter(v => {
+    const prov = providers.find(p => p.id === v.providerId);
+    if(!prov) return false;
+    if(ganPropFilter !== 'all' && prov.propertyId !== ganPropFilter) return false;
+    const d = new Date(v.date + 'T12:00:00');
+    return d.getMonth() === ganMonth && d.getFullYear() === ganYear;
+  });
+
+  // Préstamos pagados este mes (solo los marcados)
+  const paidLoanPayments = loanPayments.filter(lp => lp.month === ganMonth && lp.year === ganYear);
+  const gastosLoans = paidLoanPayments.reduce((s, lp) => {
+    const loan = loans.find(l => l.id === lp.loanId);
+    return s + (parseFloat(loan?.amount) || 0);
+  }, 0);
+
+  const ingresos = monthRes.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+  const gastosExp = monthExp.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+  const gastosSvc = monthVisits.reduce((s, v) => {
+    const prov = providers.find(p => p.id === v.providerId);
+    return s + (parseFloat(v.amount) || parseFloat(prov?.pricePerVisit) || 0);
+  }, 0);
+  const gastos = gastosExp + gastosSvc + gastosLoans;
+  const neta = ingresos - gastos;
+
+  // Loss carryforward: scan Jan of this year through month-1
+  let carryforward = 0;
+  for(let m = 0; m < ganMonth; m++) {
+    const mRes = reservations.filter(r => {
+      if(ganPropFilter !== 'all' && r.propertyId !== ganPropFilter) return false;
+      const ci = new Date(r.checkin + 'T12:00:00');
+      return ci.getMonth() === m && ci.getFullYear() === ganYear;
+    });
+    const mExp = expenses.filter(e => {
+      if(ganPropFilter !== 'all' && e.propertyId !== ganPropFilter) return false;
+      const d = new Date(e.date + 'T12:00:00');
+      return d.getMonth() === m && d.getFullYear() === ganYear;
+    });
+    const mVis = visits.filter(v => {
+      const prov = providers.find(p => p.id === v.providerId);
+      if(!prov) return false;
+      if(ganPropFilter !== 'all' && prov.propertyId !== ganPropFilter) return false;
+      const d = new Date(v.date + 'T12:00:00');
+      return d.getMonth() === m && d.getFullYear() === ganYear;
+    });
+    const mIngresos = mRes.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+    const mPaidLoans = loanPayments.filter(lp => lp.month === m && lp.year === ganYear);
+    const mGastosExp = mExp.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+    const mGastosSvc = mVis.reduce((s, v) => {
+      const prov = providers.find(p => p.id === v.providerId);
+      return s + (parseFloat(v.amount) || parseFloat(prov?.pricePerVisit) || 0);
+    }, 0);
+    const mGastosLoans = mPaidLoans.reduce((s, lp) => {
+      const loan = loans.find(l => l.id === lp.loanId);
+      return s + (parseFloat(loan?.amount) || 0);
+    }, 0);
+    const mGastos = mGastosExp + mGastosSvc + mGastosLoans;
+    const mNeta = mIngresos - mGastos;
+    if(mNeta < 0) carryforward += mNeta; // accumulate losses
+    else if(carryforward < 0) {
+      carryforward += mNeta; // positive months reduce pending loss
+      if(carryforward > 0) carryforward = 0;
+    }
+  }
+  const pendingLoss = carryforward < 0 ? Math.abs(carryforward) : 0;
+
+  const fmt = (v) => {
+    if(currency === 'USD') {
+      const usd = exchangeRate ? v / exchangeRate : v;
+      return '$' + usd.toLocaleString('es-CR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    return '₡' + Math.round(v).toLocaleString('es-CR');
+  };
+
+  const content = document.getElementById('gan-content');
+  content.innerHTML = `
+    <div class="gan-grid">
+      <div class="gan-card">
+        <div class="gan-card-label">Ingresos cobrados</div>
+        <div class="gan-card-value positive">${fmt(ingresos)}</div>
+        <div class="gan-card-sub">${monthRes.length} reserva${monthRes.length !== 1 ? 's' : ''}</div>
+      </div>
+      <div class="gan-card">
+        <div class="gan-card-label">Gastos del mes</div>
+        <div class="gan-card-value ${gastos > 0 ? 'negative' : 'neutral'}">${fmt(gastos)}</div>
+        <div class="gan-card-sub">${monthExp.length} gasto${monthExp.length !== 1 ? 's' : ''} · ${monthVisits.length} visita${monthVisits.length !== 1 ? 's' : ''} de servicios</div>
+      </div>
+      <div class="gan-card ${neta >= 0 ? 'profit' : 'loss'}">
+        <div class="gan-card-label">Ganancia neta</div>
+        <div class="gan-card-value ${neta >= 0 ? 'positive' : 'negative'}">${fmt(neta)}</div>
+        <div class="gan-card-sub">${neta >= 0 ? 'Mes positivo ✓' : 'Mes negativo'}</div>
+      </div>
+      <div class="gan-card ${pendingLoss > 0 ? 'loss' : ''}">
+        <div class="gan-card-label">Pérdida pendiente meses anteriores</div>
+        <div class="gan-card-value ${pendingLoss > 0 ? 'negative' : 'positive'}">${pendingLoss > 0 ? fmt(pendingLoss) : fmt(0)}</div>
+        <div class="gan-card-sub">${pendingLoss > 0 ? 'Acumulado año ' + ganYear : 'Sin pérdidas pendientes ✓'}</div>
+      </div>
+    </div>
+    <div class="gan-breakdown">
+      <div class="gan-breakdown-title">Resumen del mes</div>
+      <div class="gan-row"><span class="gan-row-label">Ingresos cobrados</span><span class="gan-row-value" style="color:var(--green)">${fmt(ingresos)}</span></div>
+      <div class="gan-row"><span class="gan-row-label">Gastos</span><span class="gan-row-value" style="color:var(--red)">− ${fmt(gastosExp)}</span></div>
+      <div class="gan-row"><span class="gan-row-label">Servicios</span><span class="gan-row-value" style="color:var(--red)">− ${fmt(gastosSvc)}</span></div>
+      ${gastosLoans > 0 ? `<div class="gan-row"><span class="gan-row-label">Préstamos (${paidLoanPayments.length} cuota${paidLoanPayments.length!==1?'s':''})</span><span class="gan-row-value" style="color:var(--red)">− ${fmt(gastosLoans)}</span></div>` : ''}
+      ${pendingLoss > 0 ? `<div class="gan-row"><span class="gan-row-label">Pérdida pendiente</span><span class="gan-row-value" style="color:var(--red)">− ${fmt(pendingLoss)}</span></div>` : ''}
+      <div class="gan-row"><span class="gan-row-label">Balance total</span><span class="gan-row-value ${(neta - pendingLoss) >= 0 ? '' : 'negative'}" style="${(neta - pendingLoss) >= 0 ? 'color:var(--green)' : 'color:var(--red)'}">${fmt(neta - pendingLoss)}</span></div>
+    </div>
+  `;
+}
+
+window.openPrintModal = function() {
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const list = document.getElementById('print-month-list');
+  list.innerHTML = '';
+  // Show months from Jan to current ganMonth of ganYear
+  for(let m = 0; m <= ganMonth; m++) {
+    const id = `pm-${m}`;
+    const row = document.createElement('label');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;color:var(--text)';
+    row.innerHTML = `<input type="checkbox" id="${id}" value="${m}" checked style="width:16px;height:16px;accent-color:var(--green);cursor:pointer"><span>${monthNames[m]} ${ganYear}</span>`;
+    list.appendChild(row);
+  }
+  openModal('modal-print');
+};
+
+window.selectAllPrintMonths = function(val) {
+  document.querySelectorAll('#print-month-list input[type=checkbox]').forEach(cb => cb.checked = val);
+};
+
+window.generatePrintReport = function() {
+  const selected = [...document.querySelectorAll('#print-month-list input[type=checkbox]:checked')].map(cb => parseInt(cb.value));
+  if(!selected.length) { alert('Selecciona al menos un mes'); return; }
+  closeModal('modal-print');
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const fmt = (v) => {
+    if(currency === 'USD') {
+      const usd = exchangeRate ? v / exchangeRate : v;
+      return '$' + usd.toLocaleString('es-CR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    return '₡' + Math.round(v).toLocaleString('es-CR');
+  };
+  const propName = ganPropFilter === 'all' ? 'Todas las propiedades' : (properties.find(p=>p.id===ganPropFilter)?.name || '');
+
+  let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Reporte Ganancias ${ganYear}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:28px 32px;color:#111;font-size:13px}
+    h1{font-size:20px;margin:0 0 2px}
+    h2{font-size:15px;margin:20px 0 8px;border-bottom:2px solid #16a34a;padding-bottom:4px;color:#16a34a}
+    .sub{color:#6b7280;font-size:12px;margin:0 0 20px}
+    table{width:100%;border-collapse:collapse;margin-bottom:16px}
+    th{background:#f3f4f6;padding:7px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#374151}
+    td{padding:7px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+    td.r{text-align:right}
+    .total-row td{font-weight:700;border-top:2px solid #d1d5db;border-bottom:none;background:#f9fafb}
+    .green{color:#16a34a} .red{color:#dc2626} .bold{font-weight:700}
+    .summary-box{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+    .sbox{border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;min-width:140px;flex:1}
+    .sbox-label{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px}
+    .sbox-val{font-size:18px;font-weight:700;margin-top:4px}
+    .month-sep{margin-top:28px;page-break-inside:avoid}
+    .month-title{font-size:16px;font-weight:700;margin:0 0 12px;color:#1f2937;padding-bottom:6px;border-bottom:1px solid #d1d5db}
+    @media print{body{padding:16px 20px} .month-sep{page-break-inside:avoid}}
+  </style></head><body>
+  <h1>Reporte de Ganancias — ${ganYear}</h1>
+  <p class="sub">${propName}</p>`;
+
+  let grandIngresos = 0, grandGastos = 0;
+
+  selected.sort((a,b)=>a-b).forEach(m => {
+    const mRes = reservations.filter(r => {
+      if(ganPropFilter !== 'all' && r.propertyId !== ganPropFilter) return false;
+      const ci = new Date(r.checkin + 'T12:00:00');
+      return ci.getMonth() === m && ci.getFullYear() === ganYear;
+    });
+    const mExp = expenses.filter(e => {
+      if(ganPropFilter !== 'all' && e.propertyId !== ganPropFilter) return false;
+      const d = new Date(e.date + 'T12:00:00');
+      return d.getMonth() === m && d.getFullYear() === ganYear;
+    });
+    const mVis = visits.filter(v => {
+      const prov = providers.find(p => p.id === v.providerId);
+      if(!prov) return false;
+      if(ganPropFilter !== 'all' && prov.propertyId !== ganPropFilter) return false;
+      const d = new Date(v.date + 'T12:00:00');
+      return d.getMonth() === m && d.getFullYear() === ganYear;
+    });
+    const mLP = loanPayments.filter(lp => parseInt(lp.month) === m && parseInt(lp.year) === ganYear);
+
+    const mI = mRes.reduce((s,r) => s + (parseFloat(r.amount)||0), 0);
+    const mGExp = mExp.reduce((s,e) => s + (parseFloat(e.amount)||0), 0);
+    // Recalculate services inline (same logic as the detail rows below)
+    let mGSvc = 0;
+    visits.forEach(v => {
+      const d2 = new Date((v.date||'') + 'T12:00:00');
+      if(d2.getMonth() !== m || d2.getFullYear() !== ganYear) return;
+      const prov2 = providers.find(p=>p.id===v.providerId);
+      if(!prov2) return;
+      if(ganPropFilter !== 'all' && prov2.propertyId !== ganPropFilter) return;
+      mGSvc += parseFloat(v.amount) || parseFloat(prov2.pricePerVisit) || 0;
+    });
+    let mGLoans = 0;
+    loanPayments.forEach(lp => {
+      if(parseInt(lp.month) !== m || parseInt(lp.year) !== ganYear) return;
+      const loan2 = loans.find(l=>l.id===lp.loanId);
+      if(loan2) mGLoans += parseFloat(loan2.amount)||0;
+    });
+    const mG = mGExp + mGSvc + mGLoans;
+    const mN = mI - mG;
+    grandIngresos += mI;
+    grandGastos += mG;
+
+    html += `<div class="month-sep">
+    <div class="month-title">${monthNames[m]} ${ganYear}</div>
+    <div class="summary-box">
+      <div class="sbox"><div class="sbox-label">Ingresos</div><div class="sbox-val green">${fmt(mI)}</div></div>
+      <div class="sbox"><div class="sbox-label">Gastos</div><div class="sbox-val red">${fmt(mG)}</div></div>
+      <div class="sbox"><div class="sbox-label">Balance</div><div class="sbox-val ${mN>=0?'green':'red'}">${fmt(mN)}</div></div>
+    </div>`;
+
+    // Reservations table
+    if(mRes.length) {
+      html += `<h2>Ingresos — Reservas</h2>
+      <table><thead><tr><th>Huésped</th><th>Propiedad</th><th>Check-in</th><th>Check-out</th><th class="r">Monto</th></tr></thead><tbody>`;
+      mRes.forEach(r => {
+        const prop = properties.find(p=>p.id===r.propertyId);
+        html += `<tr>
+          <td>${r.guestName || '—'}</td>
+          <td>${prop?.name||'—'}</td>
+          <td>${r.checkin||'—'}</td>
+          <td>${r.checkout||'—'}</td>
+          <td class="r green">${fmt(parseFloat(r.amount)||0)}</td>
+        </tr>`;
+      });
+      html += `<tr class="total-row"><td colspan="4" class="bold">Total ingresos</td><td class="r green">${fmt(mI)}</td></tr>`;
+      html += `</tbody></table>`;
+    } else {
+      html += `<p style="color:#9ca3af;font-size:12px;margin-bottom:12px">Sin reservas este mes.</p>`;
+    }
+
+    // Gastos — siempre mostrar sección con todas las filas
+    html += `<h2>Gastos del mes</h2>
+    <table><thead><tr><th>Tipo</th><th>Descripción</th><th>Propiedad / Detalle</th><th>Fecha</th><th class="r">Monto</th></tr></thead><tbody>`;
+
+    let gastosRows = 0;
+
+    mExp.forEach(e => {
+      const prop = properties.find(p=>p.id===e.propertyId);
+      html += `<tr>
+        <td>💰 Gasto</td>
+        <td>${e.description||e.category||'—'}</td>
+        <td>${prop?.name||'—'}</td>
+        <td>${e.date||'—'}</td>
+        <td class="r red">− ${fmt(parseFloat(e.amount)||0)}</td>
+      </tr>`;
+      gastosRows++;
+    });
+
+    // Servicios — buscar todas las visitas del mes sin filtro de provider nulo
+    visits.forEach(v => {
+      const d = new Date((v.date||'') + 'T12:00:00');
+      if(d.getMonth() !== m || d.getFullYear() !== ganYear) return;
+      const prov = providers.find(p=>p.id===v.providerId);
+      if(!prov) return;
+      if(ganPropFilter !== 'all' && prov.propertyId !== ganPropFilter) return;
+      const prop = properties.find(p=>p.id===prov.propertyId);
+      const cost = parseFloat(v.amount) || parseFloat(prov.pricePerVisit) || 0;
+      html += `<tr>
+        <td>🔧 Servicio</td>
+        <td>${prov.name||'—'}</td>
+        <td>${prop?.name||'—'}</td>
+        <td>${v.date||'—'}</td>
+        <td class="r red">− ${fmt(cost)}</td>
+      </tr>`;
+      gastosRows++;
+    });
+
+    // Préstamos pagados este mes
+    loanPayments.forEach(lp => {
+      if(parseInt(lp.month) !== m || parseInt(lp.year) !== ganYear) return;
+      const loan = loans.find(l=>l.id===lp.loanId);
+      if(!loan) return;
+      html += `<tr>
+        <td>🏦 Préstamo</td>
+        <td>${loan.name||'—'}</td>
+        <td>Día ${loan.payDay||'—'} de cada mes</td>
+        <td>—</td>
+        <td class="r red">− ${fmt(parseFloat(loan.amount)||0)}</td>
+      </tr>`;
+      gastosRows++;
+    });
+
+    if(gastosRows === 0) {
+      html += `<tr><td colspan="5" style="color:#9ca3af;text-align:center;padding:14px">Sin gastos registrados este mes</td></tr>`;
+    }
+
+    html += `<tr class="total-row"><td colspan="4" class="bold">Total gastos</td><td class="r red">− ${fmt(mG)}</td></tr>`;
+    html += `</tbody></table>`;
+
+    // Balance neto del mes
+    html += `<div style="text-align:right;font-size:15px;font-weight:700;padding:8px 0 4px;color:${mN>=0?'#16a34a':'#dc2626'}">
+      Balance neto: ${fmt(mN)}
+    </div>`;
+
+    html += `</div>`;
+  });
+
+  // Grand total if multiple months
+  if(selected.length > 1) {
+    const grandN = grandIngresos - grandGastos;
+    html += `<div class="month-sep" style="margin-top:32px;border-top:2px solid #111;padding-top:16px">
+    <div class="month-title" style="font-size:17px">Resumen Total — ${selected.length} meses</div>
+    <div class="summary-box">
+      <div class="sbox"><div class="sbox-label">Total ingresos</div><div class="sbox-val green">${fmt(grandIngresos)}</div></div>
+      <div class="sbox"><div class="sbox-label">Total gastos</div><div class="sbox-val red">${fmt(grandGastos)}</div></div>
+      <div class="sbox"><div class="sbox-label">Balance total</div><div class="sbox-val ${grandN>=0?'green':'red'}">${fmt(grandN)}</div></div>
+    </div></div>`;
+  }
+
+  // Add topbar with print/close buttons (desktop only, hidden on print)
+  html = html.replace('</style>', `
+    .topbar{position:sticky;top:0;background:#fff;border-bottom:2px solid #e5e7eb;padding:12px 16px;display:flex;gap:10px;z-index:100}
+    .tbtn{padding:9px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+    .tbtn-g{background:#16a34a;color:#fff} .tbtn-w{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+    @media print{.topbar{display:none!important} body{padding:16px 20px} .month-sep{page-break-inside:avoid}}
+  </style>`);
+  html = html.replace('<h1>', `<div class="topbar"><button class="tbtn tbtn-g" onclick="window.print()">🖨️ Guardar como PDF</button><button class="tbtn tbtn-w" onclick="window.close()">✕ Cerrar</button></div><h1>`);
+
+  const propSlug = ganPropFilter === 'all' ? 'todas' : (properties.find(p=>p.id===ganPropFilter)?.name||'prop').replace(/\s+/g,'-').toLowerCase();
+  const mesesLabel = selected.length === 1 ? monthNames[selected[0]] : `${selected.length}-meses`;
+  window._showReport(html, `ganancias-${propSlug}-${mesesLabel}-${ganYear}`);
+};
+
+window.closeReportViewer = function() {
+  document.getElementById('report-viewer').style.display = 'none';
+  document.body.style.overflow = '';
+};
+
+window.shareReport = async function() {
+  const html = window._lastReportHtml || '';
+  const name = (window._lastReportName || 'reporte') + '.html';
+  if(navigator.share && navigator.canShare) {
+    try {
+      const blob = new Blob([html], {type:'text/html'});
+      const file = new File([blob], name, {type:'text/html'});
+      if(navigator.canShare({files:[file]})) {
+        await navigator.share({files:[file], title: name});
+        return;
+      }
+    } catch(e) { console.log('share file:', e); }
+  }
+  if(navigator.share) {
+    try {
+      const blob = new Blob([html], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      await navigator.share({title: name, url});
+      return;
+    } catch(e) { console.log('share url:', e); }
+  }
+  // Desktop: download
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+
+window.printGananciasReport = window.openPrintModal;
+
+// ── SHARED REPORT DISPLAY UTILITY ──
+// Detects iOS vs desktop and shows report accordingly
+window._showReport = function(html, filename) {
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  if(isIOS) {
+    // iOS: show inside the app viewer, share natively
+    window._lastReportHtml = html;
+    window._lastReportName = filename;
+    const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+    const bodyContent = bodyMatch ? bodyMatch[1] : html;
+    const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
+    const inlineStyle = styleMatch ? `<style>${styleMatch[1]}</style>` : '';
+    document.getElementById('report-viewer-body').innerHTML = inlineStyle + bodyContent;
+    document.getElementById('report-viewer').style.display = 'block';
+    document.getElementById('report-viewer').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  } else {
+    // Desktop: open new tab, auto-trigger print dialog
+    const win = window.open('', '_blank');
+    if(!win) { alert('Permite ventanas emergentes para este sitio e intenta de nuevo.'); return; }
+    win.document.write(html);
+    win.document.close();
+  }
+};
+
+window.printGananciasYTD = function() {
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const fmt = (v) => {
+    if(currency === 'USD') {
+      const usd = exchangeRate ? v / exchangeRate : v;
+      return '$' + usd.toLocaleString('es-CR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    return '₡' + Math.round(v).toLocaleString('es-CR');
+  };
+
+  const propName = ganPropFilter === 'all' ? 'Todas las propiedades' : (properties.find(p=>p.id===ganPropFilter)?.name || '');
+  let rows = '';
+  let totalIngresos = 0, totalGastos = 0;
+
+  for(let m = 0; m <= ganMonth; m++) {
+    const mRes = reservations.filter(r => {
+      if(ganPropFilter !== 'all' && r.propertyId !== ganPropFilter) return false;
+      const ci = new Date(r.checkin + 'T12:00:00');
+      return ci.getMonth() === m && ci.getFullYear() === ganYear;
+    });
+    const mExp = expenses.filter(e => {
+      if(ganPropFilter !== 'all' && e.propertyId !== ganPropFilter) return false;
+      const d = new Date(e.date + 'T12:00:00');
+      return d.getMonth() === m && d.getFullYear() === ganYear;
+    });
+    const mI = mRes.reduce((s,r) => s + (parseFloat(r.amount)||0), 0);
+    let mGSvc = 0;
+    visits.forEach(v => {
+      const d = new Date((v.date||'')+'T12:00:00');
+      if(d.getMonth()!==m||d.getFullYear()!==ganYear) return;
+      const prov = providers.find(p=>p.id===v.providerId);
+      if(!prov) return;
+      if(ganPropFilter!=='all'&&prov.propertyId!==ganPropFilter) return;
+      mGSvc += parseFloat(v.amount)||parseFloat(prov.pricePerVisit)||0;
+    });
+    let mGLoans = 0;
+    loanPayments.forEach(lp => {
+      if(parseInt(lp.month)!==m||parseInt(lp.year)!==ganYear) return;
+      const loan = loans.find(l=>l.id===lp.loanId);
+      if(loan) mGLoans += parseFloat(loan.amount)||0;
+    });
+    const mGExp = mExp.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
+    const mG = mGExp + mGSvc + mGLoans;
+    const mN = mI - mG;
+    totalIngresos += mI;
+    totalGastos += mG;
+    rows += `<tr style="color:${mN>=0?'#16a34a':'#dc2626'}">
+      <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb">${monthNames[m]}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;text-align:right">${fmt(mI)}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;text-align:right">${fmt(mG)}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:700">${fmt(mN)}</td>
+    </tr>`;
+  }
+  const totalNeta = totalIngresos - totalGastos;
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Reporte Anual ${ganYear}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:28px 32px;color:#111;font-size:13px}
+    h2{font-size:18px;margin:0 0 4px}
+    .sub{color:#6b7280;font-size:12px;margin:0 0 20px}
+    table{width:100%;border-collapse:collapse;margin-top:16px}
+    th{background:#f3f4f6;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#374151}
+    td{font-size:13px;padding:8px 12px;border-bottom:1px solid #e5e7eb}
+    tfoot td{font-weight:700;padding:10px 12px;background:#f9fafb;border-top:2px solid #d1d5db;border-bottom:none}
+    .topbar{position:sticky;top:0;background:#fff;border-bottom:2px solid #e5e7eb;padding:12px 16px;display:flex;gap:10px}
+    .tbtn{padding:9px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+    .tbtn-g{background:#16a34a;color:#fff} .tbtn-w{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+    @media print{.topbar{display:none!important}}
+  </style></head><body>
+  <div class="topbar">
+    <button class="tbtn tbtn-g" onclick="window.print()">🖨️ Guardar como PDF</button>
+    <button class="tbtn tbtn-w" onclick="window.close()">✕ Cerrar</button>
+  </div>
+  <h2>Reporte Anual ${ganYear}</h2>
+  <p class="sub">${propName}</p>
+  <table>
+    <thead><tr><th>Mes</th><th style="text-align:right">Ingresos</th><th style="text-align:right">Gastos</th><th style="text-align:right">Ganancia neta</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr>
+      <td>Total ${ganYear}</td>
+      <td style="text-align:right">${fmt(totalIngresos)}</td>
+      <td style="text-align:right">${fmt(totalGastos)}</td>
+      <td style="text-align:right;color:${totalNeta>=0?'#16a34a':'#dc2626'}">${fmt(totalNeta)}</td>
+    </tr></tfoot>
+  </table>
+  </body></html>`;
+
+  window._showReport(html, `reporte-anual-${ganYear}`);
+};
+
+// ── PRÉSTAMOS ──
+let loans = [];
+let loanPayments = [];
+let editingLoanId = null;
+
+function renderLoans() {
+  const c = document.getElementById('loans-list');
+  if(!loans.length) {
+    c.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text3);font-size:14px">No hay préstamos registrados.<br><span style="font-size:12px">Usa ＋ Agregar para añadir uno.</span></div>`;
+    return;
+  }
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const now = new Date();
+  const fmtAmt = v => '₡' + Math.round(v).toLocaleString('es-CR');
+
+  c.innerHTML = '';
+  loans.forEach(loan => {
+    // Build month history from loan start to now
+    const startDate = loan.startMonth ? new Date(loan.startMonth + '-01T12:00:00') : new Date(now.getFullYear(), 0, 1);
+    const months = [];
+    let d = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+    while(d <= now) {
+      months.push({ year: d.getFullYear(), month: d.getMonth() });
+      d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    }
+    months.reverse(); // newest first
+
+    const card = document.createElement('div');
+    card.className = 'loan-card';
+
+    const historyRows = months.map(({year, month}) => {
+      const paid = loanPayments.find(lp => lp.loanId === loan.id && lp.month === month && lp.year === year);
+      const isCurrentOrPast = (year < now.getFullYear()) || (year === now.getFullYear() && month <= now.getMonth());
+      return `<div class="loan-month-row">
+        <span class="loan-month-label">${monthNames[month]} ${year}</span>
+        <div class="loan-month-status">
+          <span class="loan-badge ${paid ? 'paid' : 'pending'}">${paid ? '✓ Pagado' : '● Pendiente'}</span>
+          <button class="loan-toggle-btn" onclick="toggleLoanPayment('${loan.id}','${month}','${year}','${paid?.id||''}')">${paid ? 'Desmarcar' : 'Marcar pagado'}</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="loan-header" onclick="openEditLoan('${loan.id}')">
+        <div class="loan-header-left">
+          <div class="loan-icon">🏦</div>
+          <div>
+            <div class="loan-name">${loan.name}</div>
+            <div class="loan-meta">Día de pago: ${loan.payDay || '—'} de cada mes</div>
+          </div>
+        </div>
+        <div class="loan-cuota">${fmtAmt(loan.amount)}/mes</div>
+      </div>
+      <div class="loan-history">${historyRows}</div>
+    `;
+    c.appendChild(card);
+  });
+}
+
+window.toggleLoanPayment = async function(loanId, month, year, existingId) {
+  month = parseInt(month); year = parseInt(year);
+  if(existingId) {
+    // Unmark
+    await fsDelete('loan_payments', existingId);
+    loanPayments = loanPayments.filter(lp => lp.id !== existingId);
+  } else {
+    // Mark paid
+    const newPay = await fsAdd('loan_payments', { loanId, month, year, paidAt: new Date().toISOString(), createdBy: currentUser.uid, createdByName: window._getCurrentUserName() });
+    loanPayments.push({ id: newPay.id, loanId, month, year });
+  }
+  renderLoans();
+  // Refresh ganancias if visible
+  if(currentView === 'ganancias') renderGanancias();
+};
+
+window.openAddLoan = function() {
+  editingLoanId = null;
+  document.getElementById('modal-loan-title').textContent = 'Nuevo préstamo';
+  document.getElementById('loan-name').value = '';
+  document.getElementById('loan-amount').value = '';
+  document.getElementById('loan-day').value = '';
+  document.getElementById('loan-start').value = new Date().toISOString().slice(0,7);
+  document.getElementById('loan-del-btn').style.display = 'none';
+  openModal('modal-loan');
+};
+
+window.openEditLoan = function(id) {
+  const loan = loans.find(l => l.id === id);
+  if(!loan) return;
+  editingLoanId = id;
+  document.getElementById('modal-loan-title').textContent = 'Editar préstamo';
+  document.getElementById('loan-name').value = loan.name || '';
+  document.getElementById('loan-amount').value = loan.amount || '';
+  document.getElementById('loan-day').value = loan.payDay || '';
+  document.getElementById('loan-start').value = loan.startMonth || new Date().toISOString().slice(0,7);
+  document.getElementById('loan-del-btn').style.display = 'block';
+  openModal('modal-loan');
+};
+
+window.saveLoan = async function() {
+  const name = document.getElementById('loan-name').value.trim();
+  const amount = parseFloat(document.getElementById('loan-amount').value) || 0;
+  const payDay = parseInt(document.getElementById('loan-day').value) || 1;
+  const startMonth = document.getElementById('loan-start').value;
+  if(!name || !amount) { showToast('⚠️ Nombre y cuota son requeridos'); return; }
+  const data = { name, amount, payDay, startMonth, updatedBy: currentUser.uid, updatedByName: window._getCurrentUserName() };
+  if(editingLoanId) {
+    await fsUpdate('loans', editingLoanId, data);
+    const i = loans.findIndex(l => l.id === editingLoanId);
+    if(i >= 0) loans[i] = { ...loans[i], ...data };
+  } else {
+    data.createdBy = currentUser.uid; data.createdByName = window._getCurrentUserName();
+    const newDoc = await fsAdd('loans', data);
+    loans.push({ id: newDoc.id, ...data });
+  }
+  closeModal('modal-loan');
+  renderLoans();
+};
+
+window.deleteLoan = async function() {
+  if(!editingLoanId) return;
+  if(!confirm('¿Eliminar este préstamo y su historial?')) return;
+  await fsDelete('loans', editingLoanId);
+  const lps = loanPayments.filter(lp => lp.loanId === editingLoanId);
+  for(const lp of lps) await fsDelete('loan_payments', lp.id);
+  loans = loans.filter(l => l.id !== editingLoanId);
+  loanPayments = loanPayments.filter(lp => lp.loanId !== editingLoanId);
+  closeModal('modal-loan');
+  renderLoans();
+};
+
+// Key handler - Enter on auth
+document.getElementById('auth-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('auth-email').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('auth-pass').focus(); });
+
+</script>
+</body>
+</html>
