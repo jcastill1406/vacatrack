@@ -434,8 +434,8 @@ body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text);
     </div>
     <div class="topbar-right">
       <div class="currency-toggle">
-        <button class="currency-btn active" id="cur-usd" onclick="setCurrency('USD')">$ USD</button>
-        <button class="currency-btn" id="cur-crc" onclick="setCurrency('CRC')">₡ CRC</button>
+        <button class="currency-btn" id="cur-usd" onclick="setCurrency('USD')">$ USD</button>
+        <button class="currency-btn active" id="cur-crc" onclick="setCurrency('CRC')">₡ CRC</button>
       </div>
       <div class="avatar-btn" id="avatar-btn" onclick="toggleDropdown()">
         <span id="avatar-initials">?</span>
@@ -1091,7 +1091,7 @@ let userProfile = null;
 let properties = [];
 let reservations = [];
 let expenses = [];
-let currency = localStorage.getItem('vt-currency') || 'USD';
+let currency = localStorage.getItem('vt-currency') || 'CRC';
 let exchangeRate = parseFloat(localStorage.getItem('vt-exchange-rate')) || 520;
 let exchangeRateDate = localStorage.getItem('vt-exchange-rate-date') || '';
 
