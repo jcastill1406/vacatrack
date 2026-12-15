@@ -1313,6 +1313,7 @@ function initApp() {
   document.querySelector('.nav-tab[data-view="ganancias"]').style.display = (isAdmin || (!isVentas)) ? 'block' : 'none';
   document.querySelector('.nav-tab[data-view="loans"]').style.display = (isAdmin || (!isVentas)) ? 'block' : 'none';
   document.querySelector('.nav-tab[data-view="report"]').style.display = (isAdmin || (!isVentas)) ? 'block' : 'none';
+  document.querySelector('.nav-tab[data-view="properties"]').style.display = isVentas ? 'none' : 'block';
   updateCurrencyUI();
   showView('overview');
 }
@@ -1326,7 +1327,7 @@ function updateCurrencyUI() {
 window.showView = function(v) {
   // Block restricted views for ventas role
   const role = userProfile?.role;
-  const ventasBlocked = ['ganancias','loans','report','admin'];
+  const ventasBlocked = ['ganancias','loans','report','admin','properties'];
   if(role === 'ventas' && ventasBlocked.includes(v)) return;
   currentView = v;
   document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
