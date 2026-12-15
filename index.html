@@ -208,8 +208,8 @@ body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text);
 .gan-inner-tab:hover:not(.active) { color:var(--text1); }
 /* SVG bar charts */
 .bar-chart-wrap { width:100%; overflow-x:auto; }
-.occ-bar { height:8px; border-radius:4px; background:linear-gradient(90deg,var(--green),#22c55e); transition:width 0.6s ease; }
-.occ-bar-bg { height:8px; border-radius:4px; background:var(--bg3); overflow:hidden; }
+.pct-bar { height:8px; border-radius:4px; background:linear-gradient(90deg,var(--green),#22c55e); transition:width 0.6s ease; }
+.pct-bar-bg { height:8px; border-radius:4px; background:var(--bg3); overflow:hidden; }
 /* Heatmap calendar */
 .heatmap-day { width:28px; height:28px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:600; cursor:default; }
 .next-checkin-badge { background:linear-gradient(135deg,rgba(74,222,128,0.15),rgba(74,222,128,0.05)); border:1px solid rgba(74,222,128,0.3); border-radius:12px; padding:12px; margin-bottom:8px; }
@@ -1467,13 +1467,13 @@ function renderOverview() {
       <div style="font-size:11px;font-weight:700;color:var(--text2)">Ocupación · ${months[globalMonth]}</div>
       <div style="font-size:22px;font-weight:800;color:var(--blue);font-family:'Playfair Display',serif">${globalOccPct}%</div>
     </div>
-    <div class="occ-bar-bg" style="margin-bottom:12px"><div class="occ-bar" style="width:${globalOccPct}%"></div></div>
+    <div class="pct-bar-bg" style="margin-bottom:12px"><div class="pct-bar" style="width:${globalOccPct}%"></div></div>
     <div style="display:grid;grid-template-columns:repeat(${Math.min(properties.length,3)},1fr);gap:8px">`;
   propOcc.forEach(p => {
     html += `<div style="text-align:center">
       <div style="font-size:14px;font-weight:700;color:var(--blue)">${p.pct}%</div>
       <div style="font-size:9px;color:var(--text3);margin:2px 0">${p.name}</div>
-      <div class="occ-bar-bg"><div class="occ-bar" style="width:${p.pct}%;height:5px;border-radius:3px"></div></div>
+      <div class="pct-bar-bg"><div class="pct-bar" style="width:${p.pct}%;height:5px;border-radius:3px"></div></div>
     </div>`;
   });
   html += `</div></div>`;
@@ -3226,7 +3226,7 @@ function renderGananciasVisual() {
       <div style="font-size:11px;color:var(--text3);font-weight:600">Ocupación global ${ganYear}</div>
       <div style="font-size:18px;font-weight:800;color:var(--blue)">${globalOcc}%</div>
     </div>
-    <div class="occ-bar-bg"><div class="occ-bar" style="width:${globalOcc}%"></div></div>
+    <div class="pct-bar-bg"><div class="pct-bar" style="width:${globalOcc}%"></div></div>
     <div style="font-size:10px;color:var(--text3);margin-top:6px">${totalOccDays} días ocupados de ${totalDays} disponibles</div>
   </div>
 
@@ -3269,7 +3269,7 @@ function renderGananciasVisual() {
           <span style="font-size:9px;color:var(--text3)">Ocupación</span>
           <span style="font-size:9px;color:var(--blue);font-weight:600">${occ}%</span>
         </div>
-        <div class="occ-bar-bg"><div class="occ-bar" style="width:${occ}%"></div></div>
+        <div class="pct-bar-bg"><div class="pct-bar" style="width:${occ}%"></div></div>
       </div>
     </div>`;
   });
@@ -3291,7 +3291,7 @@ function renderGananciasVisual() {
             <span style="font-size:11px;color:var(--text2)">${cat}</span>
             <span style="font-size:11px;color:var(--red)">${fmt(amt)} <span style="color:var(--text3)">(${pct}%)</span></span>
           </div>
-          <div class="occ-bar-bg"><div style="height:8px;border-radius:4px;background:var(--red);opacity:0.6;width:${pct}%"></div></div>
+          <div class="pct-bar-bg"><div style="height:8px;border-radius:4px;background:var(--red);opacity:0.6;width:${pct}%"></div></div>
         </div>`;
       });
     }
