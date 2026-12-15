@@ -201,6 +201,19 @@ body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text);
 .user-role { font-size:9px; font-weight:700; padding:2px 8px; border-radius:99px; text-transform:uppercase; }
 .user-role.admin { background:var(--goldDim); color:var(--gold); }
 .user-role.viewer { background:var(--greenDim); color:var(--green); }
+.user-role.ventas { background:rgba(99,102,241,0.12); color:#818cf8; }
+/* Inner tabs Ganancias */
+.gan-inner-tab { background:none; border:none; color:var(--text3); font-family:'Outfit',sans-serif; font-size:12px; font-weight:600; padding:12px 16px; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; white-space:nowrap; }
+.gan-inner-tab.active { color:var(--green); border-bottom-color:var(--green); }
+.gan-inner-tab:hover:not(.active) { color:var(--text1); }
+/* SVG bar charts */
+.bar-chart-wrap { width:100%; overflow-x:auto; }
+.occ-bar { height:8px; border-radius:4px; background:linear-gradient(90deg,var(--green),#22c55e); transition:width 0.6s ease; }
+.occ-bar-bg { height:8px; border-radius:4px; background:var(--bg3); overflow:hidden; }
+/* Heatmap calendar */
+.heatmap-day { width:28px; height:28px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:600; cursor:default; }
+.next-checkin-badge { background:linear-gradient(135deg,rgba(74,222,128,0.15),rgba(74,222,128,0.05)); border:1px solid rgba(74,222,128,0.3); border-radius:12px; padding:12px; margin-bottom:8px; }
+.kpi-pill { background:var(--bg3); border-radius:10px; padding:12px; text-align:center; }
 
 /* ── MODAL ── */
 .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); z-index:500; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity 0.25s; }
@@ -449,7 +462,7 @@ body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text);
 
   <!-- NAV -->
   <div class="nav-tabs" id="nav-tabs">
-    <div class="nav-tab active" data-view="overview" onclick="showView('overview')">📊 General</div>
+    <div class="nav-tab active" data-view="overview" onclick="showView('overview')">🏠 General</div>
     <div class="nav-tab" data-view="properties" onclick="showView('properties')">🏠 Propiedades</div>
     <div class="nav-tab" data-view="reservations" onclick="showView('reservations')">📅 Reservas</div>
     <div class="nav-tab" data-view="expenses" onclick="showView('expenses')">💸 Gastos</div>
@@ -466,22 +479,11 @@ body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text);
     <!-- OVERVIEW -->
     <div class="view active" id="view-overview">
       <div class="sec-hdr">
-        <div class="sec-title">Vista general</div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <div class="currency-toggle">
-            <button class="currency-btn" id="view-monthly" onclick="setOverviewMode('monthly')" style="padding:5px 10px;font-size:11px">Mes</button>
-            <button class="currency-btn active" id="view-ytd" onclick="setOverviewMode('ytd')" style="padding:5px 10px;font-size:11px">YTD</button>
-          </div>
-          <div id="overview-month-nav" style="display:none;align-items:center;gap:6px">
-            <button class="month-nav-btn" onclick="changeGlobalMonth(-1)">‹</button>
-            <span id="global-month-lbl" style="font-size:13px;font-family:'Playfair Display',serif;font-style:italic"></span>
-            <button class="month-nav-btn" onclick="changeGlobalMonth(1)">›</button>
-          </div>
-          <div id="overview-year-nav" style="display:flex;align-items:center;gap:6px">
-            <button class="month-nav-btn" onclick="changeGlobalYear(-1)">‹</button>
-            <span id="global-year-lbl" style="font-size:13px;font-family:'Playfair Display',serif;font-style:italic"></span>
-            <button class="month-nav-btn" onclick="changeGlobalYear(1)">›</button>
-          </div>
+        <div class="sec-title">🏠 Dashboard</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="month-nav-btn" onclick="changeGlobalMonth(-1)">‹</button>
+          <span id="global-month-lbl" style="font-size:13px;font-family:'Playfair Display',serif;font-style:italic"></span>
+          <button class="month-nav-btn" onclick="changeGlobalMonth(1)">›</button>
         </div>
       </div>
       <div id="overview-content"><div class="loading-wrap"><div class="spinner"></div></div></div>
@@ -553,23 +555,45 @@ body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text);
     </div>
 
     <!-- GANANCIAS -->
-    <div class="view" id="view-ganancias">
-      <div class="sec-hdr" style="flex-direction:column;align-items:flex-start;gap:10px">
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
-          <div class="sec-title">Ganancias</div>
+    <div class="view" id="view-ganancias" style="padding:0!important">
+      <!-- Inner tab bar -->
+      <div style="display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 16px">
+        <button class="gan-inner-tab active" id="gantab-mes" onclick="setGanTab('mes')">💰 Mes</button>
+        <button class="gan-inner-tab" id="gantab-anual" onclick="setGanTab('anual')">📊 Anual</button>
+        <button class="gan-inner-tab" id="gantab-visual" onclick="setGanTab('visual')">📈 Resumen</button>
+      </div>
+      <!-- Tab: Mes -->
+      <div id="gantab-panel-mes" style="padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div class="prop-selector" id="gan-prop-selector"></div>
           <div style="display:flex;gap:8px">
             <button class="btn-add" style="font-size:11px;padding:6px 12px" onclick="openPrintModal()">🖨️ Imprimir</button>
-            <button class="btn-add" style="font-size:11px;padding:6px 12px;background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.3);color:#6366f1" onclick="printGananciasYTD()">📊 Reporte anual</button>
           </div>
         </div>
-        <div class="prop-selector" id="gan-prop-selector"></div>
+        <div class="month-nav">
+          <button class="month-nav-btn" onclick="changeGanMonth(-1)">‹</button>
+          <span id="gan-month-lbl"></span>
+          <button class="month-nav-btn" onclick="changeGanMonth(1)">›</button>
+        </div>
+        <div id="gan-content"></div>
       </div>
-      <div class="month-nav">
-        <button class="month-nav-btn" onclick="changeGanMonth(-1)">‹</button>
-        <span id="gan-month-lbl"></span>
-        <button class="month-nav-btn" onclick="changeGanMonth(1)">›</button>
+      <!-- Tab: Anual -->
+      <div id="gantab-panel-anual" style="padding:16px;display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div class="prop-selector" id="gan-prop-selector-anual"></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="month-nav-btn" onclick="changeGanYear(-1)">‹</button>
+            <span id="gan-year-lbl" style="font-size:13px;font-family:'Playfair Display',serif;font-style:italic"></span>
+            <button class="month-nav-btn" onclick="changeGanYear(1)">›</button>
+            <button class="btn-add" style="font-size:11px;padding:6px 12px;background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.3);color:#6366f1" onclick="printGananciasYTD()">📄 Reporte</button>
+          </div>
+        </div>
+        <div id="gan-anual-content"></div>
       </div>
-      <div id="gan-content"></div>
+      <!-- Tab: Resumen visual -->
+      <div id="gantab-panel-visual" style="padding:16px;display:none">
+        <div id="gan-visual-content"></div>
+      </div>
     </div>
 
     <!-- PRÉSTAMOS -->
@@ -741,6 +765,7 @@ body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text);
     <div class="form-grp"><label class="form-lbl">Rol</label>
       <select class="form-inp" id="user-role">
         <option value="viewer">Viewer (solo lectura)</option>
+        <option value="ventas">Ventas (reservas y propiedades)</option>
         <option value="admin">Admin (acceso total)</option>
       </select>
     </div>
@@ -1244,7 +1269,7 @@ async function loadUserProfile() {
   const initials = (userProfile.name || userProfile.email || '?').slice(0,2).toUpperCase();
   document.getElementById('avatar-initials').textContent = initials;
   document.getElementById('settings-email').textContent = userProfile.email || currentUser.email;
-  document.getElementById('settings-role').textContent = userProfile.role === 'admin' ? '🔑 Administrador' : '👁 Solo lectura';
+  document.getElementById('settings-role').textContent = userProfile.role === 'admin' ? '🔑 Administrador' : userProfile.role === 'ventas' ? '🛒 Ventas' : '👁 Solo lectura';
   // Expose globally so window functions can access it
   window._userProfile = userProfile;
   window._currentUser = currentUser;
@@ -1281,8 +1306,13 @@ async function loadData() {
 // ── INIT ──
 function initApp() {
   const isAdmin = userProfile?.role === 'admin';
+  const isVentas = userProfile?.role === 'ventas';
   document.getElementById('tab-admin').style.display = isAdmin ? 'block' : 'none';
   document.getElementById('btn-add-prop').style.display = isAdmin ? 'flex' : 'none';
+  // Tabs ocultos para ventas: Ganancias, Préstamos, Reporte
+  document.querySelector('.nav-tab[data-view="ganancias"]').style.display = (isAdmin || (!isVentas)) ? 'block' : 'none';
+  document.querySelector('.nav-tab[data-view="loans"]').style.display = (isAdmin || (!isVentas)) ? 'block' : 'none';
+  document.querySelector('.nav-tab[data-view="report"]').style.display = (isAdmin || (!isVentas)) ? 'block' : 'none';
   updateCurrencyUI();
   showView('overview');
 }
@@ -1311,7 +1341,7 @@ function renderCurrentView() {
     case 'report': renderReport(); break;
     case 'admin': renderAdmin(); break;
     case 'providers': renderProviders(); break;
-    case 'ganancias': renderGanancias(); break;
+    case 'ganancias': setGanTab(currentGanTab || 'mes'); renderGanancias(); break;
     case 'loans': renderLoans(); break;
     case 'settings': break;
   }
@@ -1329,16 +1359,7 @@ document.addEventListener('click', e => {
 });
 
 // ── OVERVIEW ──
-let overviewMode = 'ytd';
-
-window.setOverviewMode = function(mode) {
-  overviewMode = mode;
-  document.getElementById('view-monthly').classList.toggle('active', mode === 'monthly');
-  document.getElementById('view-ytd').classList.toggle('active', mode === 'ytd');
-  document.getElementById('overview-month-nav').style.display = mode === 'monthly' ? 'flex' : 'none';
-  document.getElementById('overview-year-nav').style.display = mode === 'ytd' ? 'flex' : 'none';
-  renderOverview();
-}
+// overviewMode removed — General now shows ops dashboard
 
 window.changeGlobalYear = function(d) {
   globalYear += d;
@@ -1362,152 +1383,161 @@ function getYearData(propId, year) {
 }
 
 function renderOverview() {
+  const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   document.getElementById('global-month-lbl').textContent = `${months[globalMonth]} ${globalYear}`;
-  document.getElementById('global-year-lbl').textContent = `${globalYear}`;
   const cont = document.getElementById('overview-content');
   if (!properties.length) {
-    cont.innerHTML = `<div class="empty"><div class="empty-icon">🏠</div><div class="empty-text">No hay propiedades registradas.<br>Agrega una en la sección Propiedades.</div></div>`;
+    cont.innerHTML = `<div class="empty"><div class="empty-icon">\u{1F3E0}</div><div class="empty-text">No hay propiedades registradas.<br>Agrega una en la sección Propiedades.</div></div>`;
     return;
   }
 
-  if(overviewMode === 'ytd') {
-    renderYTD(cont);
-  } else {
-    renderMonthly(cont);
-  }
-}
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const todayStr = today.toISOString().slice(0,10);
 
-function renderYTD(cont) {
-  const year = globalYear;
-  const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth();
-  const monthsElapsed = year < currentYear ? 12 : currentMonth + 1;
+  const daysInMonth = new Date(globalYear, globalMonth+1, 0).getDate();
+  let totalOccDays = 0;
+  const totalCapDays = properties.length * daysInMonth;
 
-  // Global YTD totals
-  let gInc = 0, gExp = 0, gOccDays = 0, gTotalDays = 0;
-  properties.forEach(p => {
-    const d = getYearData(p.id, year);
-    gInc += d.totalInc; gExp += d.totalExp;
-    gOccDays += d.totalOccDays; gTotalDays += d.totalDays;
+  const propOcc = properties.map(p => {
+    const occ = getOccDays(p.id, globalMonth, globalYear);
+    totalOccDays += occ;
+    return { ...p, occ, pct: Math.round(occ / daysInMonth * 100) };
   });
-  const gNet = gInc - gExp;
-  const gOccPct = gTotalDays > 0 ? Math.round(gOccDays / gTotalDays * 100) : 0;
+  const globalOccPct = totalCapDays > 0 ? Math.round(totalOccDays / totalCapDays * 100) : 0;
 
-  let html = `
-  <div style="background:linear-gradient(135deg,var(--greenDim2),rgba(74,222,128,0.04));border:1px solid rgba(74,222,128,0.15);border-radius:var(--radius);padding:20px;margin-bottom:12px">
-    <div style="font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:16px">
-      📅 Año completo ${year} · ${monthsElapsed} meses
+  const activeNow = reservations.filter(r => r.checkin <= todayStr && r.checkout > todayStr);
+
+  const in7 = new Date(today); in7.setDate(in7.getDate()+7);
+  const in7Str = in7.toISOString().slice(0,10);
+  const upcoming = reservations
+    .filter(r => r.checkin >= todayStr && r.checkin <= in7Str)
+    .sort((a,b) => a.checkin.localeCompare(b.checkin))
+    .slice(0,6);
+
+  const checkoutsWeek = reservations
+    .filter(r => r.checkout >= todayStr && r.checkout <= in7Str)
+    .sort((a,b) => a.checkout.localeCompare(b.checkout))
+    .slice(0,4);
+
+  const monthRes = reservations.filter(r => {
+    const ci = new Date(r.checkin+'T12:00:00');
+    return ci.getMonth()===globalMonth && ci.getFullYear()===globalYear;
+  });
+  const totalGuests = monthRes.reduce((s,r)=>s+(parseInt(r.guests)||1),0);
+  const avgStay = monthRes.length>0 ? Math.round(monthRes.reduce((s,r)=>{
+    const ci=new Date(r.checkin+'T12:00:00'),co=new Date(r.checkout+'T12:00:00');
+    return s+Math.round((co-ci)/(1000*60*60*24));
+  },0)/monthRes.length) : 0;
+
+  const propStatus = properties.map(p => {
+    const isOcc = activeNow.some(r => r.propertyId === p.id);
+    const nextRes = reservations
+      .filter(r => r.propertyId===p.id && r.checkin >= todayStr)
+      .sort((a,b) => a.checkin.localeCompare(b.checkin))[0];
+    const daysUntil = nextRes ? Math.round((new Date(nextRes.checkin+'T12:00:00') - today)/(1000*60*60*24)) : null;
+    return { ...p, isOcc, nextRes, daysUntil };
+  });
+
+  let html = ``;
+
+  // Status chips
+  html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">`;
+  propStatus.forEach(p => {
+    const color = p.isOcc ? 'var(--green)' : '#6366f1';
+    const bg = p.isOcc ? 'rgba(74,222,128,0.12)' : 'rgba(99,102,241,0.1)';
+    const label = p.isOcc ? 'Ocupado' : (p.daysUntil === 0 ? 'Check-in hoy' : p.daysUntil === 1 ? 'Llega mañana' : p.daysUntil !== null ? `Libre ${p.daysUntil}d` : 'Libre');
+    html += `<div style="background:${bg};border:1px solid ${color}30;border-radius:8px;padding:8px 12px;cursor:pointer;min-width:100px" onclick="showView('reservations')">
+      <div style="font-size:16px;margin-bottom:4px">${p.icon||'\u{1F3E0}'}</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text1)">${p.name}</div>
+      <div style="font-size:9px;color:${color};font-weight:600;text-transform:uppercase;letter-spacing:0.8px;margin-top:2px">${label}</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Ocupacion barra
+  html += `
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--text2)">Ocupación · ${months[globalMonth]}</div>
+      <div style="font-size:22px;font-weight:800;color:var(--blue);font-family:'Playfair Display',serif">${globalOccPct}%</div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-      <div>
-        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Ingresos YTD</div>
-        <div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--green)">${fmt(gInc)}</div>
-      </div>
-      <div>
-        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Gastos YTD</div>
-        <div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--red)">${fmt(gExp)}</div>
-      </div>
+    <div class="occ-bar-bg" style="margin-bottom:12px"><div class="occ-bar" style="width:${globalOccPct}%"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(${Math.min(properties.length,3)},1fr);gap:8px">`;
+  propOcc.forEach(p => {
+    html += `<div style="text-align:center">
+      <div style="font-size:14px;font-weight:700;color:var(--blue)">${p.pct}%</div>
+      <div style="font-size:9px;color:var(--text3);margin:2px 0">${p.name}</div>
+      <div class="occ-bar-bg"><div class="occ-bar" style="width:${p.pct}%;height:5px;border-radius:3px"></div></div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // KPIs rapidos
+  html += `
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+    <div class="kpi-pill">
+      <div style="font-size:18px;font-weight:800;color:var(--green)">${monthRes.length}</div>
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px">Reservas</div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px;border-top:1px solid var(--border)">
-      <div>
-        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Neto YTD</div>
-        <div style="font-family:'Playfair Display',serif;font-size:26px;color:${gNet>=0?'var(--green)':'var(--red)'}">${fmt(gNet)}</div>
-      </div>
-      <div>
-        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px">Promedio mensual</div>
-        <div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--blue)">${fmt(monthsElapsed > 0 ? gNet/monthsElapsed : 0)}</div>
-      </div>
+    <div class="kpi-pill">
+      <div style="font-size:18px;font-weight:800;color:var(--gold)">${totalGuests}</div>
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px">Huéspedes</div>
+    </div>
+    <div class="kpi-pill">
+      <div style="font-size:18px;font-weight:800;color:var(--blue)">${avgStay || '—'}</div>
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px">Avg noches</div>
+    </div>
+    <div class="kpi-pill">
+      <div style="font-size:18px;font-weight:800;color:var(--green)">${activeNow.length}</div>
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px">Activas hoy</div>
     </div>
   </div>`;
 
-  // Per property YTD
-  html += `<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">Por propiedad · ${year}</div>`;
-
-  properties.forEach(p => {
-    const d = getYearData(p.id, year);
-    const occPct = d.totalDays > 0 ? Math.round(d.totalOccDays / d.totalDays * 100) : 0;
-    const avgNight = d.totalOccDays > 0 ? d.totalInc / d.totalOccDays : 0;
-    html += `
-    <div class="prop-card" onclick="selectPropAndGo('${p.id}')">
-      <div class="prop-header">
-        <div class="prop-icon">${p.icon||'🏠'}</div>
-        <div style="flex:1"><div class="prop-name">${p.name}</div><div class="prop-loc">${p.location||''}</div></div>
-        <div style="font-size:10px;color:var(--text3)">${year}</div>
-      </div>
-      <div class="prop-stats">
-        <div class="prop-stat"><div class="val inc">${fmt(d.totalInc)}</div><div class="lbl">Ingresos</div></div>
-        <div class="prop-stat"><div class="val exp">${fmt(d.totalExp)}</div><div class="lbl">Gastos</div></div>
-        <div class="prop-stat"><div class="val net" style="color:${d.totalNet>=0?'var(--green)':'var(--red)'}">${fmt(d.totalNet)}</div><div class="lbl">Neto</div></div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
-        <div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center">
-          <div style="font-size:14px;font-weight:700;color:var(--blue)">${occPct}%</div>
-          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Ocupación</div>
+  // Proximos check-ins
+  if(upcoming.length) {
+    html += `<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-weight:600">\u{1F4C5} Próximos check-ins</div>`;
+    upcoming.forEach(r => {
+      const prop = properties.find(p => p.id === r.propertyId);
+      const ci = new Date(r.checkin+'T12:00:00');
+      const daysLeft = Math.round((ci-today)/(1000*60*60*24));
+      const label = daysLeft===0?'Hoy':daysLeft===1?'Mañana':`En ${daysLeft} días`;
+      const co = new Date(r.checkout+'T12:00:00');
+      const nights = Math.round((co-ci)/(1000*60*60*24));
+      html += `<div class="next-checkin-badge" onclick="showView('reservations')" style="cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text1)">${r.guest}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">${prop?.icon||'\u{1F3E0}'} ${prop?.name||''} · ${nights} noches · ${r.guests||1} huésped${(r.guests||1)>1?'es':''}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;margin-left:8px">
+            <div style="font-size:11px;font-weight:700;color:var(--green)">${label}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">${r.checkin}</div>
+          </div>
         </div>
-        <div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center">
-          <div style="font-size:14px;font-weight:700;color:var(--gold)">${d.totalOccDays}</div>
-          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Días ocup.</div>
+      </div>`;
+    });
+  } else {
+    html += `<div style="font-size:11px;color:var(--text3);text-align:center;padding:16px;background:var(--bg2);border-radius:10px;margin-bottom:8px">Sin check-ins en los próximos 7 días \u{1F334}</div>`;
+  }
+
+  // Proximos check-outs
+  if(checkoutsWeek.length) {
+    html += `<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin:12px 0 8px;font-weight:600">\u{1F9F3} Próximos check-outs</div>`;
+    checkoutsWeek.forEach(r => {
+      const prop = properties.find(p => p.id === r.propertyId);
+      const co = new Date(r.checkout+'T12:00:00');
+      const daysLeft = Math.round((co-today)/(1000*60*60*24));
+      const label = daysLeft===0?'Hoy':daysLeft===1?'Mañana':`En ${daysLeft} días`;
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text1)">${r.guest}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">${prop?.icon||'\u{1F3E0}'} ${prop?.name||''}</div>
         </div>
-        <div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center">
-          <div style="font-size:14px;font-weight:700;color:var(--green)">${fmt(avgNight)}</div>
-          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Avg/noche</div>
-        </div>
-      </div>
-    </div>`;
-  });
-
-  cont.innerHTML = html;
-}
-
-function renderMonthly(cont) {
-  let totalInc = 0, totalExp = 0;
-  properties.forEach(p => {
-    const pRes = getMonthRes(p.id, globalMonth, globalYear);
-    const pExp = getMonthExp(p.id, globalMonth, globalYear);
-    totalInc += pRes.reduce((s,r) => s + parseFloat(r.amount||0), 0);
-    totalExp += pExp.reduce((s,e) => s + parseFloat(e.amount||0), 0);
-  });
-  const totalNet = totalInc - totalExp;
-
-  let html = `
-  <div class="global-stat">
-    <div class="global-stat-hdr"><div class="global-stat-title">Ingresos del mes</div><span style="font-size:20px">🏠</span></div>
-    <div class="global-big inc">${fmt(totalInc)}</div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
-    <div class="global-stat">
-      <div class="global-stat-title" style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px">Gastos</div>
-      <div class="global-big exp" style="font-size:24px">${fmt(totalExp)}</div>
-    </div>
-    <div class="global-stat">
-      <div class="global-stat-title" style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px">Neto</div>
-      <div class="global-big net" style="font-size:24px;color:${totalNet>=0?'var(--green)':'var(--red)'}">${fmt(totalNet)}</div>
-    </div>
-  </div>
-  <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">Por propiedad</div>`;
-
-  properties.forEach(p => {
-    const pRes = getMonthRes(p.id, globalMonth, globalYear);
-    const pExp = getMonthExp(p.id, globalMonth, globalYear);
-    const inc = pRes.reduce((s,r) => s + parseFloat(r.amount||0), 0);
-    const exp = pExp.reduce((s,e) => s + parseFloat(e.amount||0), 0);
-    const net = inc - exp;
-    const occ = getOccDays(p.id, globalMonth, globalYear);
-    const dim = new Date(globalYear, globalMonth+1, 0).getDate();
-    html += `
-    <div class="prop-card" onclick="selectPropAndGo('${p.id}')">
-      <div class="prop-header">
-        <div class="prop-icon">${p.icon||'🏠'}</div>
-        <div><div class="prop-name">${p.name}</div><div class="prop-loc">${p.location||''}</div></div>
-      </div>
-      <div class="prop-stats">
-        <div class="prop-stat"><div class="val inc">${fmt(inc)}</div><div class="lbl">Ingresos</div></div>
-        <div class="prop-stat"><div class="val exp">${fmt(exp)}</div><div class="lbl">Gastos</div></div>
-        <div class="prop-stat"><div class="val net" style="color:${net>=0?'var(--green)':'var(--red)'}">${fmt(net)}</div><div class="lbl">Neto</div></div>
-      </div>
-      <div style="margin-top:10px;font-size:11px;color:var(--text3)">${occ} días ocupados de ${dim} (${Math.round(occ/dim*100)}%)</div>
-    </div>`;
-  });
+        <div style="font-size:11px;font-weight:700;color:#fb923c">${label}</div>
+      </div>`;
+    });
+  }
 
   cont.innerHTML = html;
 }
@@ -2085,7 +2115,7 @@ function renderAdmin() {
         <div class="user-name">${u.name||'Sin nombre'}</div>
         <div class="user-email">${u.email||''}</div>
       </div>
-      <span class="user-role ${u.role||'viewer'}">${u.role==='admin'?'Admin':'Viewer'}</span>
+      <span class="user-role ${u.role||'viewer'}">${u.role==='admin'?'Admin':u.role==='ventas'?'Ventas':'Viewer'}</span>
     </div>`).join('');
   });
 }
@@ -2836,12 +2866,29 @@ document.getElementById('res-checkin').addEventListener('change', function() {
 let ganMonth = new Date().getMonth();
 let ganYear = new Date().getFullYear();
 let ganPropFilter = 'all';
+let ganPropFilterAnual = 'all';
+let currentGanTab = 'mes';
 
 window.changeGanMonth = function(dir) {
   ganMonth += dir;
   if(ganMonth < 0) { ganMonth = 11; ganYear--; }
   if(ganMonth > 11) { ganMonth = 0; ganYear++; }
   renderGanancias();
+};
+
+window.changeGanYear = function(dir) {
+  ganYear += dir;
+  renderGananciasAnual();
+};
+
+window.setGanTab = function(tab) {
+  currentGanTab = tab;
+  ['mes','anual','visual'].forEach(t => {
+    document.getElementById('gantab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('gantab-panel-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  if(tab === 'anual') renderGananciasAnual();
+  if(tab === 'visual') renderGananciasVisual();
 };
 
 function renderGanancias() {
@@ -2987,6 +3034,265 @@ function renderGanancias() {
       <div class="gan-row"><span class="gan-row-label">Balance total</span><span class="gan-row-value ${(neta - pendingLoss) >= 0 ? '' : 'negative'}" style="${(neta - pendingLoss) >= 0 ? 'color:var(--green)' : 'color:var(--red)'}">${fmt(neta - pendingLoss)}</span></div>
     </div>
   `;
+}
+
+// ── GANANCIAS ANUAL (tab Anual) ──
+function renderGananciasAnual() {
+  const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  document.getElementById('gan-year-lbl').textContent = ganYear;
+  const cont = document.getElementById('gan-anual-content');
+  if(!cont) return;
+
+  // Prop selector
+  const sel = document.getElementById('gan-prop-selector-anual');
+  if(sel) {
+    sel.innerHTML = '';
+    const ap = document.createElement('div');
+    ap.className = 'filter-pill' + (ganPropFilterAnual === 'all' ? ' active' : '');
+    ap.textContent = 'Todas';
+    ap.onclick = () => { ganPropFilterAnual = 'all'; renderGananciasAnual(); };
+    sel.appendChild(ap);
+    properties.forEach(p => {
+      const pill = document.createElement('div');
+      pill.className = 'filter-pill' + (ganPropFilterAnual === p.id ? ' active' : '');
+      pill.textContent = p.name;
+      pill.onclick = () => { ganPropFilterAnual = p.id; renderGananciasAnual(); };
+      sel.appendChild(pill);
+    });
+  }
+
+  const fmt = (v) => {
+    if(currency === 'USD') {
+      const usd = exchangeRate ? v / exchangeRate : v;
+      return '$' + usd.toLocaleString('es-CR', {minimumFractionDigits:0, maximumFractionDigits:0});
+    }
+    return '₡' + Math.round(v).toLocaleString('es-CR');
+  };
+
+  // Build monthly data
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+  const monthsToShow = ganYear < currentYear ? 12 : currentMonth + 1;
+
+  let totalInc = 0, totalExp = 0, bestMonth = -1, bestInc = 0;
+  const monthData = [];
+  for(let m = 0; m < 12; m++) {
+    const mRes = reservations.filter(r => {
+      if(ganPropFilterAnual !== 'all' && r.propertyId !== ganPropFilterAnual) return false;
+      const ci = new Date(r.checkin + 'T12:00:00');
+      return ci.getMonth() === m && ci.getFullYear() === ganYear;
+    });
+    const mExp = expenses.filter(e => {
+      if(ganPropFilterAnual !== 'all' && e.propertyId !== ganPropFilterAnual) return false;
+      const d = new Date(e.date + 'T12:00:00');
+      return d.getMonth() === m && d.getFullYear() === ganYear;
+    });
+    const mVis = visits.filter(v => {
+      const prov = providers.find(p => p.id === v.providerId);
+      if(!prov) return false;
+      if(ganPropFilterAnual !== 'all' && prov.propertyId !== ganPropFilterAnual) return false;
+      const d = new Date(v.date + 'T12:00:00');
+      return d.getMonth() === m && d.getFullYear() === ganYear;
+    });
+    const inc = mRes.reduce((s,r) => s + (parseFloat(r.amount)||0), 0);
+    const exp = mExp.reduce((s,e) => s + (parseFloat(e.amount)||0), 0) +
+                mVis.reduce((s,v) => { const pv = providers.find(p=>p.id===v.providerId); return s+(parseFloat(v.amount)||parseFloat(pv?.pricePerVisit)||0); }, 0);
+    const net = inc - exp;
+    monthData.push({ inc, exp, net });
+    if(m < monthsToShow) {
+      totalInc += inc; totalExp += exp;
+      if(inc > bestInc) { bestInc = inc; bestMonth = m; }
+    }
+  }
+  const totalNet = totalInc - totalExp;
+  const maxInc = Math.max(...monthData.map(d => d.inc), 1);
+  const maxBar = Math.max(...monthData.map(d => Math.max(d.inc, d.exp)), 1);
+
+  // YTD summary cards
+  let html = `
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+    <div class="kpi-pill">
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Ingresos ${ganYear}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--green)">${fmt(totalInc)}</div>
+    </div>
+    <div class="kpi-pill">
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Gastos ${ganYear}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--red)">${fmt(totalExp)}</div>
+    </div>
+    <div class="kpi-pill">
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Neto ${ganYear}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:${totalNet>=0?'var(--green)':'var(--red)'}">${fmt(totalNet)}</div>
+    </div>
+  </div>`;
+
+  if(bestMonth >= 0 && monthsToShow > 0) {
+    html += `<div style="font-size:11px;color:var(--text3);margin-bottom:4px">Mejor mes: <span style="color:var(--gold);font-weight:700">${monthNames[bestMonth]} (${fmt(bestInc)})</span> · Promedio mensual: <span style="color:var(--blue)">${fmt(monthsToShow>0?totalInc/monthsToShow:0)}</span></div>`;
+  }
+
+  // Monthly bar chart (HTML/CSS bars)
+  html += `
+  <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 10px;font-weight:600">Ingresos vs Gastos por mes</div>
+  <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;margin-bottom:8px">`;
+
+  for(let m = 0; m < 12; m++) {
+    const isFuture = ganYear === currentYear && m > currentMonth;
+    const incH = Math.round((monthData[m].inc / maxBar) * 80);
+    const expH = Math.round((monthData[m].exp / maxBar) * 80);
+    const isActive = ganMonth === m && ganYear === currentYear;
+    html += `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;opacity:${isFuture?0.3:1}" onclick="ganMonth=${m};setGanTab('mes')">
+      <div style="display:flex;align-items:end;gap:1px;height:84px">
+        <div style="width:7px;height:${incH||2}px;background:var(--green);border-radius:2px 2px 0 0;opacity:0.85"></div>
+        <div style="width:7px;height:${expH||2}px;background:var(--red);border-radius:2px 2px 0 0;opacity:0.7"></div>
+      </div>
+      <div style="font-size:7px;color:${isActive?'var(--green)':'var(--text3)'};font-weight:${isActive?700:400};letter-spacing:0.5px">${monthNames[m]}</div>
+    </div>`;
+  }
+  html += `</div>
+  <div style="display:flex;gap:12px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:var(--green)"></div><span style="font-size:10px;color:var(--text3)">Ingresos</span></div>
+    <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:2px;background:var(--red)"></div><span style="font-size:10px;color:var(--text3)">Gastos</span></div>
+  </div>`;
+
+  // Monthly table
+  html += `<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">Detalle mensual</div>`;
+  for(let m = 0; m < monthsToShow; m++) {
+    const d = monthData[m];
+    html += `
+    <div style="display:grid;grid-template-columns:60px 1fr 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="ganMonth=${m};setGanTab('mes')">
+      <div style="font-size:11px;font-weight:600;color:var(--text2)">${monthNames[m]}</div>
+      <div style="font-size:12px;color:var(--green)">${fmt(d.inc)}</div>
+      <div style="font-size:12px;color:var(--red)">${fmt(d.exp)}</div>
+      <div style="font-size:12px;font-weight:700;color:${d.net>=0?'var(--green)':'var(--red)'}">${fmt(d.net)}</div>
+    </div>`;
+  }
+
+  cont.innerHTML = html;
+}
+
+// ── GANANCIAS VISUAL (tab Resumen) ──
+function renderGananciasVisual() {
+  const cont = document.getElementById('gan-visual-content');
+  if(!cont) return;
+
+  const fmt = (v) => {
+    if(currency === 'USD') {
+      const usd = exchangeRate ? v / exchangeRate : v;
+      return '$' + usd.toLocaleString('es-CR', {minimumFractionDigits:0, maximumFractionDigits:0});
+    }
+    return '₡' + Math.round(v).toLocaleString('es-CR');
+  };
+
+  const currentYear = new Date().getFullYear();
+  const monthsElapsed = currentYear === ganYear ? new Date().getMonth() + 1 : 12;
+
+  // Per property YTD data
+  let totalInc = 0, totalExp = 0, totalOccDays = 0, totalDays = 0;
+  const propData = properties.map(p => {
+    const d = getYearData(p.id, ganYear);
+    totalInc += d.totalInc; totalExp += d.totalExp;
+    totalOccDays += d.totalOccDays; totalDays += d.totalDays;
+    return { ...p, ...d };
+  });
+  const totalNet = totalInc - totalExp;
+  const globalOcc = totalDays > 0 ? Math.round(totalOccDays / totalDays * 100) : 0;
+
+  // Income distribution by property (donut-style bar)
+  let html = `
+  <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;font-weight:600">📅 Año ${ganYear} · ${monthsElapsed} meses</div>
+
+  <!-- Big KPI row -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+    <div style="background:linear-gradient(135deg,rgba(74,222,128,0.12),rgba(74,222,128,0.04));border:1px solid rgba(74,222,128,0.2);border-radius:12px;padding:16px">
+      <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">Total ingresos</div>
+      <div style="font-family:'Playfair Display',serif;font-size:24px;color:var(--green)">${fmt(totalInc)}</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">Avg ${fmt(monthsElapsed>0?totalInc/monthsElapsed:0)}/mes</div>
+    </div>
+    <div style="background:linear-gradient(135deg,rgba(74,222,128,0.07),rgba(74,222,128,0.02));border:1px solid var(--border);border-radius:12px;padding:16px">
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">Neto del año</div>
+      <div style="font-family:'Playfair Display',serif;font-size:24px;color:${totalNet>=0?'var(--green)':'var(--red)'}">${fmt(totalNet)}</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">Margen ${totalInc>0?Math.round(totalNet/totalInc*100):0}%</div>
+    </div>
+  </div>
+
+  <!-- Ocupación global -->
+  <div style="background:var(--bg3);border-radius:12px;padding:14px;margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:11px;color:var(--text3);font-weight:600">Ocupación global ${ganYear}</div>
+      <div style="font-size:18px;font-weight:800;color:var(--blue)">${globalOcc}%</div>
+    </div>
+    <div class="occ-bar-bg"><div class="occ-bar" style="width:${globalOcc}%"></div></div>
+    <div style="font-size:10px;color:var(--text3);margin-top:6px">${totalOccDays} días ocupados de ${totalDays} disponibles</div>
+  </div>
+
+  <!-- Por propiedad: ingresos + ocupación -->
+  <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:600">Por propiedad</div>`;
+
+  propData.forEach(p => {
+    const occ = p.totalDays > 0 ? Math.round(p.totalOccDays / p.totalDays * 100) : 0;
+    const incPct = totalInc > 0 ? Math.round(p.totalInc / totalInc * 100) : 0;
+    const avgNight = p.totalOccDays > 0 ? p.totalInc / p.totalOccDays : 0;
+    html += `
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <span style="font-size:22px">${p.icon||'🏠'}</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--text1)">${p.name}</div>
+          <div style="font-size:10px;color:var(--text3)">${p.location||''}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:14px;font-weight:700;color:var(--green)">${fmt(p.totalInc)}</div>
+          <div style="font-size:9px;color:var(--text3)">${incPct}% del total</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+        <div style="text-align:center;background:var(--bg3);border-radius:8px;padding:8px">
+          <div style="font-size:14px;font-weight:700;color:var(--blue)">${occ}%</div>
+          <div style="font-size:8px;color:var(--text3);text-transform:uppercase;margin-top:2px">Ocupación</div>
+        </div>
+        <div style="text-align:center;background:var(--bg3);border-radius:8px;padding:8px">
+          <div style="font-size:14px;font-weight:700;color:var(--gold)">${p.totalOccDays}</div>
+          <div style="font-size:8px;color:var(--text3);text-transform:uppercase;margin-top:2px">Días ocup.</div>
+        </div>
+        <div style="text-align:center;background:var(--bg3);border-radius:8px;padding:8px">
+          <div style="font-size:14px;font-weight:700;color:var(--green)">${fmt(avgNight)}</div>
+          <div style="font-size:8px;color:var(--text3);text-transform:uppercase;margin-top:2px">Avg/noche</div>
+        </div>
+      </div>
+      <div style="margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:9px;color:var(--text3)">Ocupación</span>
+          <span style="font-size:9px;color:var(--blue);font-weight:600">${occ}%</span>
+        </div>
+        <div class="occ-bar-bg"><div class="occ-bar" style="width:${occ}%"></div></div>
+      </div>
+    </div>`;
+  });
+
+  // Expense breakdown donut (CSS pie)
+  if(totalExp > 0) {
+    const expByType = {};
+    expenses.filter(e => { const d = new Date(e.date+'T12:00:00'); return d.getFullYear()===ganYear; }).forEach(e => {
+      expByType[e.category||'Otro'] = (expByType[e.category||'Otro'] || 0) + parseFloat(e.amount||0);
+    });
+    const sortedExp = Object.entries(expByType).sort((a,b) => b[1]-a[1]).slice(0,5);
+    if(sortedExp.length) {
+      html += `<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 10px;font-weight:600">Top gastos ${ganYear}</div>`;
+      sortedExp.forEach(([cat, amt]) => {
+        const pct = Math.round(amt / totalExp * 100);
+        html += `
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:11px;color:var(--text2)">${cat}</span>
+            <span style="font-size:11px;color:var(--red)">${fmt(amt)} <span style="color:var(--text3)">(${pct}%)</span></span>
+          </div>
+          <div class="occ-bar-bg"><div style="height:8px;border-radius:4px;background:var(--red);opacity:0.6;width:${pct}%"></div></div>
+        </div>`;
+      });
+    }
+  }
+
+  cont.innerHTML = html;
 }
 
 window.openPrintModal = function() {
