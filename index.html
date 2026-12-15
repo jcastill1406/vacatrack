@@ -1324,6 +1324,10 @@ function updateCurrencyUI() {
 
 // ── NAVIGATION ──
 window.showView = function(v) {
+  // Block restricted views for ventas role
+  const role = userProfile?.role;
+  const ventasBlocked = ['ganancias','loans','report','admin'];
+  if(role === 'ventas' && ventasBlocked.includes(v)) return;
   currentView = v;
   document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
