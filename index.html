@@ -1832,6 +1832,17 @@ window.showResDetail = function(id) {
   <div class="detail-drow"><span class="dk">Huéspedes</span><span class="dv">${r.guests||1}</span></div>
   ${r.notes?`<div class="detail-drow"><span class="dk">Notas</span><span class="dv">${r.notes}</span></div>`:''}
   ${r.createdByName?`<div class="detail-drow"><span class="dk">Agregado por</span><span class="dv" style="color:var(--text3)">${r.createdByName}${r.updatedByName?' · Editado por '+r.updatedByName:''}</span></div>`:''}
+  ${(()=>{
+    // Extract Airbnb reservation URL from notes (description from iCal contains it)
+    const urlMatch = (r.notes||'').match(/https:\/\/www\.airbnb\.com\/hosting\/reservations\/details\/([A-Z0-9]+)/);
+    const resCode = urlMatch ? urlMatch[1] : null;
+    const resUrl = urlMatch ? urlMatch[0] : null;
+    const incomplete = (r.source==='airbnb') && ((r.guest||'').toLowerCase()==='airbnb' || !(r.amount));
+    let html = '';
+    if(resUrl) html += `<div style="margin-top:12px"><a href="${resUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--green);color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px">🏠 Ver reserva en Airbnb ${resCode?'('+resCode+')':''}</a></div>`;
+    if(incomplete) html += `<div style="margin-top:10px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--gold)">⚠️ Falta completar nombre del huésped y/o monto. Abrí en Airbnb y editá la reserva.</div>`;
+    return html;
+  })()}
   ${(r.advances&&r.advances.length)?`
   <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
     <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-weight:600">Adelantos</div>
@@ -1857,6 +1868,25 @@ window.editReservation = function(id) {
   document.getElementById('res-checkin').value = r.checkin||'';
   document.getElementById('res-checkout').value = r.checkout||'';
   document.getElementById('res-amount').value = r.amount||'';
+  // Highlight incomplete fields for Airbnb-imported reservations
+  const guestInp = document.getElementById('res-guest');
+  const amountInp = document.getElementById('res-amount');
+  const isIncomplete = r.source==='airbnb' && ((r.guest||'').toLowerCase()==='airbnb' || !r.amount);
+  if(isIncomplete) {
+    if((r.guest||'').toLowerCase()==='airbnb') {
+      guestInp.style.border = '2px solid var(--gold)';
+      guestInp.placeholder = '⚠️ Completá el nombre del huésped';
+      guestInp.value = '';
+    }
+    if(!r.amount) {
+      amountInp.style.border = '2px solid var(--gold)';
+      amountInp.placeholder = '⚠️ Completá el monto';
+    }
+    setTimeout(()=>guestInp.focus(),350);
+  } else {
+    guestInp.style.border = '';
+    amountInp.style.border = '';
+  }
   document.getElementById('res-platform').value = r.platform||'Airbnb';
   document.getElementById('res-guests').value = r.guests||'';
   document.getElementById('res-notes').value = r.notes||'';
